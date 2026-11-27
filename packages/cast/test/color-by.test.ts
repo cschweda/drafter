@@ -1,7 +1,7 @@
 import { parse } from '@drafter/fountain';
-import { sceneIndex } from '@drafter/outline';
+import { type Scene, sceneIndex } from '@drafter/outline';
 import { expect, test } from 'vitest';
-import { colorValues } from '../src';
+import { colorValues, placeOf } from '../src';
 import { screenplay } from './scripts';
 
 const idx = (...headings: string[]) =>
@@ -29,4 +29,13 @@ test('day, night, or other', () => {
 
 test("a scene's threads, normalized, in its own order", () => {
   expect(colorValues(idxWith('[[Thread: B, a]]', ''), 'thread')).toEqual([['b', 'a'], []]);
+});
+
+test('a heading with no real prefix reads the same as placeOf does', () => {
+  const doc = parse('.INT-KITCHEN - NIGHT\n\nSomething happens.\n');
+  const index = sceneIndex(doc, screenplay);
+  const place = placeOf(index.scenes[0] as Scene, doc, screenplay);
+  expect(colorValues(index, 'inside')).toEqual([[place.inside]]);
+  expect(place.inside).toBe('none');
+  expect(colorValues(index, 'time')).toEqual([[place.time?.toLowerCase()]]);
 });
