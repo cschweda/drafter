@@ -165,7 +165,7 @@ export const PACKAGES: readonly PackageNote[] = [
   {
     name: '@drafter/cast',
     does: 'Who is in each scene, speaking or silent, and where each scene is; each character’s screen time, dialogue share, long absences, and who they share scenes with; and the character-by-scene grid.',
-    uses: ['@drafter/fountain', '@drafter/outline', '@drafter/templates'],
+    uses: ['@drafter/fountain', '@drafter/notes', '@drafter/outline', '@drafter/templates'],
   },
   {
     name: '@drafter/story-atlas',

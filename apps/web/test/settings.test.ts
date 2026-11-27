@@ -40,6 +40,8 @@ describe('settings', () => {
       personalDictionary: [],
       structureStrip: false,
       outlineView: 'tree',
+      stripColorBy: 'scene',
+      pacingGuide: 'none',
       threadsAsTable: false,
       markdownPaper: 'letter',
       diffColors: 'red-green',
@@ -54,6 +56,8 @@ describe('settings', () => {
 
   test.each([
     ['outlineView', 'tree', 'lanes', ['list', 'Lanes', true, null]],
+    ['stripColorBy', 'scene', 'thread', ['x', 'Thread', true, null]],
+    ['pacingGuide', 'none', 'five', ['x', 'Five', true, null]],
     ['diffColors', 'red-green', 'blue-orange', ['blue', 'red', true, null]],
     ['compareView', 'changes', 'pages', ['lines', 'Pages', 1, null]],
     ['diffLayout', 'unified', 'split', ['side-by-side', 'Split', false, null]],
