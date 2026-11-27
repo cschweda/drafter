@@ -1,6 +1,6 @@
 # Color by and pacing (design)
 
-Status: drafted 2026-11-26 for v0.29.0, from the maintainer's "Your recommendation" and "Yes"; checked by a builder's read, whose questions were all settled as my calls (§9).
+Status: drafted 2026-11-26 for v0.29.0, from the maintainer's "Your recommendation" and "Yes"; checked by a builder's read, whose questions were all settled as my calls (§9); approved by the maintainer the same day ("Yes approve").
 
 This replaces §7 (the script map) and §8.1 (the pacing view) of the [seeing-the-script design](drafter-seeing-the-script-design.md), written 30 October before Threads. Threads (the [threads design](drafter-threads-design.md)) already shows where each plot thread is, so this design keeps to what Threads doesn't: the shape of the script's places and times on the strip, and its rhythm in Stats.
 
