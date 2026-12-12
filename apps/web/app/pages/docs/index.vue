@@ -165,7 +165,7 @@ const about: Record<string, string> = {
     <h2 id="color-by">The Structure strip and Color by</h2>
     <p>
       The <strong>Structure strip</strong> (the button in the top bar, or Toggle the structure strip)
-      draws your script as a row of blocks, one for each scene, as wide as the scene is long. It is
+      draws your script as blocks, with the scenes in one row, each as wide as the scene is long. It is
       for scripts and plays, and it changes nothing in your file. Click a block to go to that scene.
     </p>
     <p>
@@ -214,7 +214,7 @@ const about: Record<string, string> = {
     </p>
     <p>
       <strong>Pacing</strong>, for a script or a play, shows how the script moves. A bar for each
-      scene sits at its page, as tall as the scene is long (click one to go to the scene). A line
+      scene sits at its page, as tall as the scene is long, scaled to the longest scene (click one to go to the scene). A line
       shows the share of each page that is dialogue: every line of a speech counts, its cue
       included, over the page’s lines that are not blank. A sentence above says the longest scene
       and the five pages with the most dialogue, as in “Longest scene: INT. HALL, 4 pages. Most
