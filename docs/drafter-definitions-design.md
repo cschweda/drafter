@@ -65,11 +65,11 @@ So: a writer in the middle of a scene wonders whether *saunter* means what they 
 - **The file:** `w1913-lookup-0.7.json.gz` (8,116,098 bytes) from the W1913 release v0.17.2. Its **SHA-256 is pinned in Drafter's source**, with the edition and URL, in one place (`definitions/source.ts`). A new edition is a code change, reviewed like any dependency bump.
 - **drafter.dev:** the build copies the file into `.output/public/definitions/` (as `sync-assets.mjs` does for the spelling dictionaries), from a cache that `scripts/` fills by downloading the pinned release asset and checking its SHA-256 (the build fails on a mismatch). It is **not committed** and **not precached**. `_headers` serves it as `application/octet-stream`, cached for a year (the name carries the edition).
 - **Desktop:** the main process downloads it from GitHub's release URL (§7.4); nothing is added to the app.
-- **Both:** the bytes, as downloaded (still gzipped), go into IndexedDB: Dexie `version(3)` adds a `definitions` table, one row `{ edition, sha256, bytes: Blob, added }`. Remove deletes the row. Same storage, same code path, after the download.
+- **Both:** the bytes, as downloaded (still gzipped), go into IndexedDB: Dexie `version(3)` adds a `definitions` table, one row `{ edition, sha256, bytes: ArrayBuffer, added }` (a Blob at first; Safari can't store a Blob in a private window, so since 2026-12-12 the row holds plain bytes, and a row that holds a Blob is still read). Remove deletes the row. Same storage, same code path, after the download.
 
 ### 7.3 Looking up (both apps)
 
-- A module worker, `workers/definitions.worker.ts`, receives `lookup(word)` and `suggest(prefix)`. On the first call it reads the Blob from IndexedDB, checks its SHA-256 again, decompresses it (`DecompressionStream('gzip')`), parses it, and calls `createLookup(build)` from `w1913`. Measured in Node: about 120 ms to load, about 0.1 ms per lookup, about 90 MB held.
+- A module worker, `workers/definitions.worker.ts`, receives `lookup(word)` and `suggest(prefix)`. On the first call it reads the bytes from IndexedDB, checks its SHA-256 again, decompresses it (`DecompressionStream('gzip')`), parses it, and calls `createLookup(build)` from `w1913`. Measured in Node: about 120 ms to load, about 0.1 ms per lookup, about 90 MB held.
 - **The worker ends after 5 minutes unused** (as the spare words worker ends when no view needs it), so the memory goes back.
 - A missing or corrupt file answers "not downloaded", never an error page.
 
@@ -121,6 +121,6 @@ Before release, each place that lists Drafter's network use gains the download, 
 ## 10. My calls (check while reading)
 
 - The name **Definitions**, to stay clear of the spelling dictionary.
-- The file stored as a Blob in IndexedDB on both apps, rather than a file in the desktop's profile, so one code path serves both.
+- The file stored in IndexedDB on both apps, rather than a file in the desktop's profile, so one code path serves both.
 - A keyboard command on drafter.dev instead of a custom right-click menu, so the browser's menu stays whole.
 - The phrases and senses only, with a link for the rest (§3).
