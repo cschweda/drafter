@@ -33,7 +33,7 @@ Phase 1's web app is done, with its accessibility pass. Phase 2 is under way. La
 
 Next, in order:
 
-1. **Threads**, built and coming in v0.29.0: tag the scenes each plot thread is in and see them as lanes along the whole work ([design](drafter-threads-design.md)). The strip's Color by and pacing follow.
+1. **v0.29.0**, built and coming with four things: **Threads** (tag the scenes each plot thread is in and see them as lanes along the whole work, [design](drafter-threads-design.md)), **Definitions** (the 1913 Webster's, [design](drafter-definitions-design.md)), the strip's **Color by**, and **pacing** in the Stats tab ([design](drafter-color-by-and-pacing-design.md)).
 2. The **Workbook**, a story bible with your pasted, synced, and spoken notes (v0.30.0).
 3. An optional one-file `.drafter` project (v0.31.0, open spec).
 4. Plans G and H (v0.32.0 and v0.33.0).

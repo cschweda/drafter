@@ -81,6 +81,7 @@ Writers worry, rightly, about a script getting out before it's ready. Drafter is
 - **Novel.** Draft a book in plain Markdown: `#` for a chapter, `##` or `***` for a section, `# Part One` for a part. The Outline and Cards show every chapter and section with its words, a status (To do, Draft, Revised, Done), a synopsis, and a word target; Alt+arrow keys or a drag reorders them. **Focus** shows one chapter or section at a time, and the file stays Markdown any app opens. **Export → Manuscript (PDF)…** or **(Word)…** makes the standard manuscript an agent or editor expects, after a short box for the title page's details. [How it works](https://drafter.dev/docs/novel/).
 - **Shape the story.** **Outline** (scenes and sections as a tree, with synopses, colors, running times, and a treatment export) and **Cards**, both rearranged by drag or keys. **Notes**, with categories, readers' names, and open or resolved status. Scene goals, setups and payoffs, and the **Structure strip**, a band of blocks above the panes to click and go.
 - **Threads.** Tag the scenes (or a novel's chapters) each plot thread is in, give a thread a name and a color, and see every thread as a lane along the whole work, with a table and a phone list. In the file it is a `[[Thread: Heist, Mara]]` note. Built, and coming in v0.29.0. [Help](https://drafter.dev/docs/threads/).
+- **Color by and pacing.** Color the Structure strip's scenes by inside or outside, day or night, or thread, with a legend in words; and see the script's rhythm in the Stats tab, with each scene's length along the pages, the share of each page that is dialogue, and guides for three acts, five acts, or your own. Built, and coming in v0.29.0. [Help](https://drafter.dev/docs/#color-by).
 - **Look back.** **History**, with every version restorable in one undo. **Compare**, with a GitHub-style view of what changed. **Show changes**, marked on the pages, and the history of one scene.
 - **Drafts and Cuts.** Start a new draft when you choose: Draft 01, Draft 02, each kept for good with an ID of its own, to read, compare, or restore, and **Draft by draft** to see how the work changed. **Cuts** keeps everything you cut, a scene, a speech, or a paragraph, to browse for ideas, copy, or put back. Both sit as plain files beside your script.
 - **Story Atlas.** One dark page that answers "What are you writing?" in pictures, to send to anyone: the story's shape, its people, and every scene so far, with a few lines of dialogue and what is still to write. It opens on a phone, runs no code, and never includes your notes.
@@ -335,7 +336,7 @@ drafter convert ~/Scripts                          # every .fdx, .highland, and 
 
 **Next:**
 
-- **Threads**, built and coming in v0.29.0: tag the scenes each plot thread is in, and see them as lanes along the whole script or novel. After it, the strip's Color by and pacing.
+- **v0.29.0**, built and coming with four things: **Threads** (tag the scenes each plot thread is in, and see them as lanes along the whole script or novel), **Definitions** (look a word up in the 1913 Webster's), the strip's **Color by**, and **pacing** in the Stats tab. After it, the Workbook.
 
 **Later:**
 

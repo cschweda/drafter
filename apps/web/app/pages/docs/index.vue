@@ -162,6 +162,44 @@ const about: Record<string, string> = {
       and a shortcut makes none.
     </p>
 
+    <h2 id="color-by">The Structure strip and Color by</h2>
+    <p>
+      The <strong>Structure strip</strong> (the button in the top bar, or Toggle the structure strip)
+      draws your script as a row of blocks, one for each scene, as wide as the scene is long. It is
+      for scripts and plays, and it changes nothing in your file. Click a block to go to that scene.
+    </p>
+    <p>
+      <strong>Color by</strong> chooses what the colors of the scene blocks mean. Right-click a
+      scene block (or focus it and press <kbd>Shift+F10</kbd>) and choose <strong>Color by</strong>,
+      or open the command palette and choose <strong>Color the strip by…</strong>. There are four
+      choices:
+    </p>
+    <ul>
+      <li><strong>Scene color</strong> is the usual one: each scene in the color you gave it.</li>
+      <li>
+        <strong>Inside or outside</strong> colors each scene <em>Inside</em>, <em>Outside</em>,
+        <em>Both</em> (INT./EXT.), or <em>None</em> (a heading with no INT. or EXT.).
+      </li>
+      <li>
+        <strong>Day or night</strong> colors each scene <em>Day</em>, <em>Night</em>, or
+        <em>Other</em> (any other time of day, or none).
+      </li>
+      <li>
+        <strong>Thread</strong> splits each block into bands, one for each thread the scene is in,
+        in that thread’s color. A scene in no thread says <em>No thread</em>. Its
+        <a href="/docs/threads/">own help page</a> says how to tag a scene.
+      </li>
+    </ul>
+    <p>
+      While Color by is not Scene color, a row under the strip names every color in use in words,
+      and starts with a button, <strong>Color by: Day or night</strong> for instance, that opens the
+      same choice. Each block’s name says its value too (“Scene 12, INT. WAREHOUSE – NIGHT, 2 pages,
+      night”), so a color is never the only way to know. A stage play has no INT. or EXT. headings,
+      so it offers Scene color and Thread only. A block that is in many threads draws up to 18
+      bands; its name lists every thread. Drafter remembers your choice on this device. It is not
+      saved in the script.
+    </p>
+
     <h2 id="stats-and-scaffold">Stats and Scaffold</h2>
     <p>
       <strong>Stats</strong> (Show stats, or <strong>Stats…</strong> in the counts) opens a tab
@@ -173,6 +211,22 @@ const about: Record<string, string> = {
       of who is in each scene, with how many speeches, a dot for being there without speaking, and
       the long absences (20 pages or more) outlined and listed; <strong>List</strong> says the same
       as text.
+    </p>
+    <p>
+      <strong>Pacing</strong>, for a script or a play, shows how the script moves. A bar for each
+      scene sits at its page, as tall as the scene is long (click one to go to the scene). A line
+      shows the share of each page that is dialogue: every line of a speech counts, its cue
+      included, over the page’s lines that are not blank. A sentence above says the longest scene
+      and the five pages with the most dialogue, as in “Longest scene: INT. HALL, 4 pages. Most
+      dialogue: pages 30 to 34.” <strong>Guides</strong> lay act breaks over the chart:
+      <strong>Three acts</strong> (at a quarter and three quarters of the pages),
+      <strong>Five acts</strong> (at each fifth), or <strong>Your acts</strong>, the acts you marked
+      with <code>#</code>, labeled with their own titles. It is “A guide, not a rule.” The chart has
+      the same numbers as two tables: <strong>By scene</strong> (Scene, Page, Length, Time, and
+      Dialogue share, where the scene’s name goes to it) and, under <strong>Dialogue by page</strong>,
+      the share for every page. Until the pages are ready it says “Pacing waits for the pages.”
+      Pacing is not shown for a novel or a Markdown document, and your choice of guide is kept on
+      this device, not in the script.
     </p>
     <p>
       <strong>Scaffold</strong> (Show Scaffold) opens a tab that shows who is in the scene your
