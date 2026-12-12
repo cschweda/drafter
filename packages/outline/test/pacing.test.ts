@@ -155,6 +155,33 @@ describe('sceneDialogueShare', () => {
   });
 });
 
+describe('sceneDialogueShare line base', () => {
+  // layout.index lines are 0-based, so a scene's first line is exactly index[block].line: with no
+  // blank line between two scenes, the heading is the new scene's and the line above stays the old one's.
+  test('a scene’s heading line belongs to it, not to the scene above', () => {
+    const { doc, layout } = lay(`INT. A - DAY\n\nBOB\nHi.\n\nINT. B - DAY\n\nHe waits.\n`);
+    const index = sceneIndex(doc, screenplay, layout);
+    const b = index.scenes[1] as (typeof index.scenes)[number];
+    const at = layout.index[b.block] as { page: number; line: number };
+    const page = layout.pages.find((p) => p.number === at.page) as (typeof layout.pages)[number];
+    expect(page.lines[at.line]?.blockIndex).toBe(b.block);
+    // Take out the blank lines above B's heading (a heading has two).
+    let from = at.line;
+    while (from > 0 && page.lines[from - 1]?.synthetic === 'blank') from--;
+    const gap = at.line - from;
+    expect(gap).toBeGreaterThan(0);
+    const lines = [...page.lines.slice(0, from), ...page.lines.slice(at.line)];
+    const tight = {
+      ...layout,
+      pages: layout.pages.map((p) => (p === page ? { ...p, lines } : p)),
+      index: layout.index.map((x, i) => (i >= b.block ? { ...x, line: x.line - gap } : x)),
+    };
+    const [a, bShare] = sceneDialogueShare(index, tight);
+    expect(a).toBeCloseTo(2 / 3, 10);
+    expect(bShare).toBe(0);
+  });
+});
+
 describe('topSections', () => {
   test('is the # sections', () => {
     const { doc, layout } = lay(`# One\n\nINT. A - DAY\n\nx\n\n# Two\n\nINT. B - DAY\n\nx\n`);

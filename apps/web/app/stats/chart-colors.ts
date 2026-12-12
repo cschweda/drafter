@@ -23,6 +23,9 @@ export const CHART_TOKENS: Record<'light' | 'dark', Record<string, string>> = {
     '--time-night': '#2b3a67',
     '--time-other': '#707683',
     '--thread-none': '#6b7280',
+    '--pace-bar': '#3f7a9e',
+    '--pace-line': '#a35a00',
+    '--pace-guide': '#6b7280',
   },
   dark: {
     '--grid-shade-1': '#6fa8c8',
@@ -38,5 +41,8 @@ export const CHART_TOKENS: Record<'light' | 'dark', Record<string, string>> = {
     '--time-night': '#5b78c7',
     '--time-other': '#9aa1ad',
     '--thread-none': '#9aa1ad',
+    '--pace-bar': '#6fa8c8',
+    '--pace-line': '#e0a458',
+    '--pace-guide': '#9aa1ad',
   },
 };

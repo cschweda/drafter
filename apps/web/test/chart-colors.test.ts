@@ -97,3 +97,20 @@ describe('the strip’s Color by colors', () => {
     );
   });
 });
+
+// The Pacing chart's bars, line, and guide lines (color-by and pacing design §7.2): graphics, each at
+// least 3:1 against the page and the surface beside it, the bars and the line told apart by more than hue.
+const PACING = ['--pace-bar', '--pace-line', '--pace-guide'];
+
+describe('the Pacing chart’s colors', () => {
+  test.each(THEMES)('each is at least 3:1 against the page and the surface (%s)', (theme) => {
+    const t = CHART_TOKENS[theme];
+    const short = SURFACES.flatMap((bg) =>
+      PACING.filter((s) => contrast(t[s] as string, pages[theme][bg] as string) < 3).map(
+        (s) => `${s} on ${bg}`,
+      ),
+    );
+    expect(PACING.filter((s) => !t[s])).toEqual([]);
+    expect(short).toEqual([]);
+  });
+});

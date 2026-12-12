@@ -65,11 +65,11 @@ export function sceneDialogueShare(index: SceneIndex, layout: Layout): Array<num
   layout.pages.forEach((page, i) => {
     slot.set(page.number, i);
   });
-  // A scene's first printed line as (page slot, line), in 0-based body-line steps.
+  // A scene's first printed line as (page slot, line), as `layout.index` gives it (0-based, like `page.lines`).
   const starts: Array<{ slot: number; line: number } | null> = scenes.map((scene) => {
     const at = layout.index[scene.block];
     const s = at ? slot.get(at.page) : undefined;
-    return at && s !== undefined && at.page > 0 ? { slot: s, line: at.line - 1 } : null;
+    return at && s !== undefined && at.page > 0 ? { slot: s, line: at.line } : null;
   });
   let current = -1;
   let next = 0;
