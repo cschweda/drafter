@@ -323,6 +323,14 @@
   --grid-shade-3: #acd6ec;
   --grid-shade-4: #d3ecf8;
   --grid-ink: #0f1013;
+  --place-inside: #e0a458;
+  --place-outside: #6fcf97;
+  --place-both: #b78be6;
+  --place-none: #9aa1ad;
+  --time-day: #f2c94c;
+  --time-night: #5b78c7;
+  --time-other: #9aa1ad;
+  --thread-none: #9aa1ad;
 }
 
 .light {
@@ -331,4 +339,12 @@
   --grid-shade-3: #1d4c6e;
   --grid-shade-4: #123650;
   --grid-ink: #ffffff;
+  --place-inside: #a35a00;
+  --place-outside: #2f7d4f;
+  --place-both: #7a4fa3;
+  --place-none: #6b7280;
+  --time-day: #a8740a;
+  --time-night: #2b3a67;
+  --time-other: #707683;
+  --thread-none: #6b7280;
 }

@@ -69,6 +69,7 @@ import { pickAndOpen, pickAndOpenAs } from '~/storage/open';
 import { canRevert, revertToSaved, revertWhy, save, saveAs } from '~/storage/save';
 import { useScript } from '~/storage/script';
 import { markSpeech, speechAt } from '~/story-atlas/quote-marks';
+import { openColorBy } from '~/strip/choose';
 import { NOT_FOR_MARKDOWN } from '~/strip/labels';
 import { openThreads } from '~/threads/dialogs';
 import { showInInspector, type TabId, WIDE_QUERY } from '~/utils/panes';
@@ -714,6 +715,13 @@ export function registerBuiltinCommands(): void {
       enabled: () => isFountain() && window.matchMedia(WIDE_QUERY).matches,
       why: () => (isMarkdown() ? NOT_FOR_MARKDOWN : undefined),
       run: () => void set('structureStrip', !settings.value.structureStrip),
+    },
+    // Color the strip by… (color-by and pacing design §7.1): on while the strip is drawn.
+    'strip-color-by': {
+      enabled: () =>
+        isFountain() && settings.value.structureStrip && window.matchMedia(WIDE_QUERY).matches,
+      why: () => (isMarkdown() ? NOT_FOR_MARKDOWN : 'Turn on the structure strip first.'),
+      run: () => openColorBy(),
     },
     'fold-all': { run: onEditor((v) => foldAll(v)) },
     'unfold-all': { run: onEditor((v) => unfoldAll(v)) },

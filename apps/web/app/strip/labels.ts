@@ -48,14 +48,16 @@ const estimateOf = (item: OutlineItem, rates: Rates): number =>
 
 /**
  * A block's name: as the Outline names its row, then the estimate from the dialogue (which the
- * card shows) and the scene's goal, each when it has one.
+ * card shows) and the scene's goal, each when it has one; then the scene's Color by value
+ * (`suffix`: "inside", "night", "threads A and C"), when the strip is colored by one.
  */
-export function blockName(item: OutlineItem, rates: Rates = DEFAULT_RATES): string {
+export function blockName(item: OutlineItem, rates: Rates = DEFAULT_RATES, suffix = ''): string {
   const parts = [item.kind === 'scene' ? sceneName(item, rates) : sectionName(item, rates)];
   const estimate = estimateOf(item, rates);
   if (estimate > 0) parts.push(`${ESTIMATE_LABEL.toLowerCase()}: ${timeWords(estimate)}`);
   const goal = goalOf(item);
   if (goal) parts.push(`goal: ${goal}`);
+  if (suffix) parts.push(suffix);
   return parts.join(', ');
 }
 

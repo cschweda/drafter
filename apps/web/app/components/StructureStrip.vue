@@ -6,13 +6,24 @@ const lastFocused = shallowRef<string | null>(null);
 </script>
 
 <script setup lang="ts">
+import { colorValues } from '@drafter/cast';
 import { type OutlineItem, rulerMarks, type StripBlock } from '@drafter/outline';
 import type { DropdownMenuItem } from '@nuxt/ui';
 import { useEditor } from '~/editor/session';
 import { openSceneHistory } from '~/history/scene-history';
 import { showScaffold } from '~/scaffold/show';
 import { useOutline } from '~/outline/use-outline';
+import { useSettings } from '~/settings/settings';
 import { useRates } from '~/stats/timing';
+import { openColorBy } from '~/strip/choose';
+import {
+  bandsOf,
+  choicesFor,
+  choiceWords,
+  effectiveColorBy,
+  legendOf,
+  valueSuffix,
+} from '~/strip/color-by';
 import { scriptTopPage } from '~/strip/in-view';
 import { opensMenu, stripKey } from '~/strip/keys';
 import {
@@ -25,6 +36,7 @@ import {
   rowName,
 } from '~/strip/labels';
 import { useStrip } from '~/strip/use-strip';
+import { useThreads } from '~/threads/use-threads';
 
 // The Structure strip (structure strip design): a band above both panes with a row per section
 // depth the script uses, a row of scenes, and a page ruler, each block placed and sized as a
@@ -43,12 +55,57 @@ const focusMode = useFocusMode();
 /** The open script's rates, for the times its blocks are named and carded with. */
 const rates = useRates();
 
+const { settings, set } = useSettings();
+const threads = useThreads();
+const isPlay = computed(() => editor.template.value.id === 'stage-play-standard');
+/** What the strip is colored by: a play with a stored place or time shows Scene color. */
+const by = computed(() => effectiveColorBy(settings.value.stripColorBy, isPlay.value));
+
+// The threads session is held only while the strip is shown with Color by Thread.
+let releaseThreads: (() => void) | null = null;
+watch(
+  () => by.value === 'thread',
+  (on) => {
+    if (on && !releaseThreads) releaseThreads = threads.hold();
+    else if (!on) {
+      releaseThreads?.();
+      releaseThreads = null;
+    }
+  },
+  { immediate: true },
+);
+onBeforeUnmount(() => {
+  releaseThreads?.();
+  releaseThreads = null;
+});
+
 /** The live items by id, so a block kept from before the layout caught up is named as it is now. */
 const items = computed(() => {
   const byId = new Map<string, OutlineItem>();
   for (const item of outline.index.value.items) byId.set(outline.idOf(item), item);
   return byId;
 });
+
+/** Each scene's Color by value keys, by outline id; null for Scene color. One pass per index. */
+const values = computed(() => {
+  const mode = by.value;
+  if (mode === 'scene') return null;
+  const index = outline.index.value;
+  const keys = colorValues(index, mode);
+  return new Map(index.scenes.map((scene, i) => [outline.idOf(scene), keys[i] ?? []] as const));
+});
+
+/** The legend: each value in use, by the scenes the strip draws. */
+const legend = computed(() => {
+  const mode = by.value;
+  const map = values.value;
+  return mode === 'scene' || !map ? [] : legendOf([...map.values()], mode, threads.info.value);
+});
+
+/** The color of one band: its color, tinted over the page so the label reads on it. */
+const tint = (color: string) => `color-mix(in srgb, ${color} 35%, var(--page))`;
+/** One band per value, and never more than the block has pixels of height. */
+const MAX_BANDS = 18;
 
 /** The width of the blocks' track in pixels, from the one ResizeObserver. */
 const width = shallowRef(0);
@@ -96,11 +153,29 @@ const rows = computed(() => {
       const id = ids.get(block.block) ?? `block-${block.block}`;
       const share = (block.to - block.from) / strip.length;
       const item = items.value.get(id);
-      const fill = block.kind === 'scene' ? blockFill(block.color) : null;
+      const keys = block.kind === 'scene' ? values.value?.get(id) : undefined;
+      const mode = by.value;
+      const bands =
+        keys && mode !== 'scene'
+          ? bandsOf(keys, mode, threads.info.value)
+              .slice(0, MAX_BANDS)
+              .map((band) => ({
+                key: band.key,
+                style: { background: tint(band.token), boxShadow: `inset 4px 0 0 ${band.token}` },
+              }))
+          : null;
+      const fill = block.kind === 'scene' && !bands ? blockFill(block.color) : null;
       const left = pct((block.from - strip.start) / strip.length);
       return {
         id,
-        name: item ? blockName(item, rates.value) : block.label,
+        name: item
+          ? blockName(
+              item,
+              rates.value,
+              keys && mode !== 'scene' ? valueSuffix(keys, mode, threads.info.value) : '',
+            )
+          : block.label,
+        bands,
         label: share * width.value >= LABEL_MIN_PX ? block.label : '',
         style: {
           // A tick at the far right stays inside the track.
@@ -260,7 +335,22 @@ const menuItems = computed<DropdownMenuItem[][]>(() => {
       }),
     });
   }
-  return [group];
+  const groups = [group];
+  if (item?.kind === 'scene') {
+    groups.push([
+      {
+        label: 'Color by',
+        icon: 'i-lucide-palette',
+        children: choicesFor(isPlay.value).map((choice) => ({
+          type: 'checkbox' as const,
+          label: choice.words,
+          checked: by.value === choice.value,
+          onSelect: () => void set('stripColorBy', choice.value),
+        })),
+      },
+    ]);
+  }
+  return groups;
 });
 
 // ---- The card -------------------------------------------------------------------------------
@@ -345,7 +435,12 @@ watch(
             :key="block.id"
             type="button"
             class="block"
-            :class="{ alt: block.alt, point: block.point, current: current.has(block.id) }"
+            :class="{
+              alt: block.alt,
+              point: block.point,
+              banded: block.bands !== null,
+              current: current.has(block.id),
+            }"
             :style="block.style"
             :aria-label="block.name"
             :aria-current="current.has(block.id) ? 'location' : undefined"
@@ -359,6 +454,9 @@ watch(
             @pointerenter="showCard(block.id)"
             @pointerleave="onPointerleave(block.id)"
           >
+            <span v-if="block.bands" class="bands" aria-hidden="true">
+              <span v-for="band in block.bands" :key="band.key" class="band" :style="band.style" />
+            </span>
             {{ block.label }}
           </button>
         </div>
@@ -386,6 +484,12 @@ watch(
         <div class="ruler-space" />
       </div>
     </template>
+    <StripLegend
+      v-if="view && rows.length > 0 && legend.length > 0"
+      :entries="legend"
+      :choice="choiceWords(by)"
+      @choose="openColorBy"
+    />
     <MenuButton
       :open="menuFor !== null"
       :items="menuItems"
@@ -482,6 +586,22 @@ watch(
   text-overflow: ellipsis;
   white-space: nowrap;
   cursor: pointer;
+}
+.block.banded {
+  isolation: isolate;
+  padding-left: 7px;
+}
+/* A scene's Color by values: equal horizontal bands behind its label, each at least 1 px. */
+.bands {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: flex;
+  flex-direction: column;
+}
+.band {
+  flex: 1 1 1px;
+  min-height: 1px;
 }
 .block.alt {
   background: var(--surface);
