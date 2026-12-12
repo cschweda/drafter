@@ -98,6 +98,8 @@ test.describe('Definitions', () => {
     // Look up again while it downloads: the download stays, with its Cancel, and no second Download.
     // (From where focus is: on a phone the tab covers the editor.)
     await page.keyboard.press('Shift+F7');
+    // Long enough for a lookup to have come back and (before the fix) put Download back.
+    await page.waitForTimeout(500);
     await expect(panel(page).getByRole('button', { name: 'Cancel' })).toBeVisible();
     await expect(panel(page).getByRole('button', { name: /^Download/ })).toHaveCount(0);
     release();
@@ -105,5 +107,7 @@ test.describe('Definitions', () => {
       'Couldn’t download the dictionary. Check the connection and try again.',
     );
     await expect(panel(page).getByRole('button', { name: /^Download/ })).toBeVisible();
+    // The word still waits.
+    await expect(panel(page)).toContainText('“goeth” will be looked up once it’s downloaded.');
   });
 });

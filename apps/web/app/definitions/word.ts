@@ -8,7 +8,7 @@ import { lookupWord } from '../workers/definitions-compute';
 export function wordToLookUp(state: EditorState, at = state.selection.main.head): string | null {
   const { from, to } = state.selection.main;
   if (from !== to && to - from <= 64 && at >= from && at <= to) {
-    const picked = lookupWord(state.sliceDoc(from, to));
+    const picked = lookupWord(state.sliceDoc(from, to).trim().replace(POSSESSIVE, ''));
     if (picked) return picked;
   }
   const range = wordAt(state, at) ?? (at > 0 ? wordAt(state, at - 1) : null);
@@ -21,12 +21,13 @@ export function wordToLookUp(state: EditorState, at = state.selection.main.head)
     start = before.from;
   for (let after = joined(state, end); after; after = joined(state, end)) end = after.to;
   // A possessive is looked up as its noun: "Mara's" is "Mara".
-  return lookupWord(state.sliceDoc(start, end).replace(/['’]s$/i, ''));
+  return lookupWord(state.sliceDoc(start, end).replace(POSSESSIVE, ''));
 }
 
 const APOSTROPHE = /['’]/;
+const POSSESSIVE = /['’]s$/i;
 
-/** The word at `at`, or null when `at` is at an apostrophe's far side or outside any word. */
+/** The editor's word at `at`, when it has a letter in it; else null. */
 function wordAt(state: EditorState, at: number) {
   const range = state.wordAt(at);
   return range && /\p{L}/u.test(state.sliceDoc(range.from, range.to)) ? range : null;

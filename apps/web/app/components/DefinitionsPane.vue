@@ -53,7 +53,8 @@ watch(state, async (now, before) => {
   const held = !!root.value?.contains(document.activeElement);
   if (now === 'downloading') status.value = 'Downloading the dictionary.';
   else if (now === 'ready') status.value = 'The dictionary is downloaded.';
-  else if (!problem.value) status.value = 'The download was cancelled.';
+  else
+    status.value = problem.value ? 'The download did not finish.' : 'The download was cancelled.';
   await nextTick();
   if (!held || root.value?.contains(document.activeElement)) return;
   const next =

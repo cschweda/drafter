@@ -43,11 +43,12 @@ export async function saveDefinitions(bytes: Uint8Array): Promise<void> {
       bytes: storable(bytes),
       added: Date.now(),
     });
-  } catch {
+  } catch (cause) {
     // The browser's own words ("QuotaExceededError", "UnknownError: Error preparing…") tell a
     // writer nothing; these say what happened and what it means.
     throw new Error(
       'Couldn’t keep the dictionary in this browser’s storage. There may be no room for it.',
+      { cause },
     );
   }
 }

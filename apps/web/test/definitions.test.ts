@@ -135,6 +135,11 @@ describe('the word Look up takes', () => {
     expect(word("At nine o'clock.", 12)).toBe("o'clock");
     expect(word('Mara’s coat', 2)).toBe('Mara');
     expect(word('Mara’s coat', 6)).toBe('Mara');
+    expect(
+      wordToLookUp(
+        EditorState.create({ doc: 'Mara’s coat', selection: EditorSelection.single(0, 6) }),
+      ),
+    ).toBe('Mara');
     // A quoted word is not a contraction: the mark at its edge is left out.
     expect(word("He said 'go' twice.", 10)).toBe('go');
     // A hyphen still parts two words: the one at the point.
@@ -153,7 +158,7 @@ describe('the store', () => {
 
   // Safari can't put a Blob in IndexedDB in a private window ("Error preparing Blob/File data to
   // be stored in object store"), so the row holds plain bytes, which every browser can store.
-  test('stores plain bytes, never a Blob, and exactly the file’s', () => {
+  test('what a row keeps is plain bytes, never a Blob, and exactly the file’s', () => {
     const padded = new Uint8Array(gz.byteLength + 64);
     padded.set(gz, 8);
     const kept = storable(padded.subarray(8, 8 + gz.byteLength));

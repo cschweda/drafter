@@ -69,7 +69,7 @@ So: a writer in the middle of a scene wonders whether *saunter* means what they 
 
 ### 7.3 Looking up (both apps)
 
-- A module worker, `workers/definitions.worker.ts`, receives `lookup(word)` and `suggest(prefix)`. On the first call it reads the Blob from IndexedDB, checks its SHA-256 again, decompresses it (`DecompressionStream('gzip')`), parses it, and calls `createLookup(build)` from `w1913`. Measured in Node: about 120 ms to load, about 0.1 ms per lookup, about 90 MB held.
+- A module worker, `workers/definitions.worker.ts`, receives `lookup(word)` and `suggest(prefix)`. On the first call it reads the bytes from IndexedDB, checks its SHA-256 again, decompresses it (`DecompressionStream('gzip')`), parses it, and calls `createLookup(build)` from `w1913`. Measured in Node: about 120 ms to load, about 0.1 ms per lookup, about 90 MB held.
 - **The worker ends after 5 minutes unused** (as the spare words worker ends when no view needs it), so the memory goes back.
 - A missing or corrupt file answers "not downloaded", never an error page.
 
@@ -121,6 +121,6 @@ Before release, each place that lists Drafter's network use gains the download, 
 ## 10. My calls (check while reading)
 
 - The name **Definitions**, to stay clear of the spelling dictionary.
-- The file stored as a Blob in IndexedDB on both apps, rather than a file in the desktop's profile, so one code path serves both.
+- The file stored in IndexedDB on both apps, rather than a file in the desktop's profile, so one code path serves both.
 - A keyboard command on drafter.dev instead of a custom right-click menu, so the browser's menu stays whole.
 - The phrases and senses only, with a link for the rest (§3).
