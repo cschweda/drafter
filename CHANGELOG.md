@@ -15,10 +15,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 
 - **Definitions downloads in a private window in Safari.** Download ended with the browser's own words, "Error preparing Blob/File data to be stored in object store": Safari can't keep that kind of data in a private window. The dictionary is now kept as plain bytes, which every browser stores; one already downloaded is read as it is. Found by the nightly Safari run, which then went quiet: a night with nothing new reported a pass with the fault still there. A failed night is now run again every night until it passes.
-- **Look up takes "don't" as "don't", not "don".** A contraction is looked up whole ("o'clock" too), and a possessive as its noun ("Mara's" is "Mara").
+- **Look up takes "don't" as "don't", not "don".** A contraction is looked up whole ("o'clock" too), and a possessive as its noun ("Mara's" is "Mara"), selected or not.
 - **Looking a word up while the dictionary downloads no longer puts Download back** beside the download still running; the word waits and is looked up when the file is in.
 - **A download that fails says so in plain words** ("Couldn't download the dictionary. Check the connection and try again.", or that there may be no room for it), not the browser's.
-- **Focus stays put when you press Download.** It moves to Cancel, then to the search field (or, in Settings, to Remove), so Escape still closes the tab; a screen reader hears that the download started and ended.
+- **Focus stays put when you press Download.** It moves to Cancel, then to the search field (or, in Settings, to Remove), so Escape still closes the tab; a screen reader hears that the download started, and that it ended, was cancelled, or did not finish.
 - **Removing a thread no longer drops its name and color while a passage no longer in the book still lists it.** The name and color stay until nothing lists the label.
 - **In Threads…, a second Escape closes the dialog.** Escape closes an open thread menu and leaves the dialog be; the next Escape, however soon, closes it, instead of being swallowed within a fifth of a second.
 
