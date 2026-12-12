@@ -195,6 +195,11 @@ test.describe('the guides', () => {
         .getByRole('listitem')
         .filter({ hasText: /^Act (I|II|III), page/ }),
     ).toHaveText(['Act I, page 1', /^Act II, page \d+$/, /^Act III, page \d+$/]);
+    // The chart's own labels (drawn, so read from the picture): the act's name, not a flag.
+    const drawn = chart(page).locator('.guide text');
+    await expect(drawn.first()).toHaveText('Act I, p. 1');
+    for (const text of await drawn.allTextContents())
+      expect(text).toMatch(/^Act (I|II|III), p\. \d+$/);
     await stats(page).getByRole('radio', { name: 'Five acts' }).check();
     await expect(guideLinesOf(page)).toHaveCount(5);
     expect((await stored(page)).pacingGuide).toBe('five');
@@ -218,6 +223,11 @@ test.describe('the guides', () => {
         .getByRole('listitem')
         .filter({ hasText: /^(The Setup|The Fall), page/ }),
     ).toHaveText(['The Setup, page 1', /^The Fall, page \d+$/]);
+    const drawn = chart(page).locator('.guide text');
+    await expect(drawn.first()).toHaveText('The Setup, p. 1');
+    for (const text of await drawn.allTextContents()) {
+      expect(text).toMatch(/^(The Setup|The Fall), p\. \d+$/);
+    }
   });
 
   test.describe('a stored Your acts on a script that marks none', () => {
@@ -273,6 +283,81 @@ test.describe('pages that are not laid out yet', () => {
       });
       await expect(legend).toBeVisible();
     }
+  });
+});
+
+test.describe('typing and loading with Pacing shown', () => {
+  test.skip(({ isMobile }) => !!isMobile, 'typing needs the editor beside the Stats tab');
+
+  /** Counts the frames in which the chart, the scene table or an opened disclosure was missing. */
+  const watchFrames = (page: Page) =>
+    page.evaluate(() => {
+      const w = window as unknown as { gone: string[]; stop: boolean };
+      w.gone = [];
+      w.stop = false;
+      const tick = () => {
+        const by = document.querySelector('details.by-page') as HTMLDetailsElement | null;
+        if (!document.querySelector('[data-testid=pacing-chart]')) w.gone.push('chart');
+        else if (!by) w.gone.push('disclosure');
+        else if (!by.open) w.gone.push('closed');
+        if (!w.stop) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+
+  test('a new paragraph keeps the chart and an opened Dialogue by page, and then shows it', async ({
+    page,
+  }) => {
+    await showPacing(page, SCRIPT);
+    await stats(page).getByText('Dialogue by page', { exact: true }).click();
+    const byPage = stats(page).getByRole('table', { name: 'Dialogue by page' });
+    await expect(byPage).toBeVisible();
+    const byScene = stats(page).getByRole('table', { name: 'Pacing' });
+    await expect(byScene.getByRole('row')).toHaveCount(3);
+    await watchFrames(page);
+    await editor(page).click();
+    await page.keyboard.press('ControlOrMeta+End');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('INT. LATER - NIGHT', { delay: 80 });
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('Ann sits.', { delay: 80 });
+    // The new scene arrives with the new layout, and the chart was never taken down for it.
+    await expect(byScene.getByRole('row')).toHaveCount(4);
+    await page.waitForTimeout(300);
+    const gone = await page.evaluate(() => {
+      (window as unknown as { stop: boolean }).stop = true;
+      return (window as unknown as { gone: string[] }).gone;
+    });
+    expect(gone).toEqual([]);
+    await expect(chart(page)).toBeVisible();
+    await expect(byPage).toBeVisible();
+  });
+
+  test('loading another script never shows the first script’s numbers', async ({ page }) => {
+    await showPacing(page, SCRIPT);
+    await expect(summary(page)).toContainText('INT. HALL - DAY');
+    await runCommand(page, 'New guided screenplay');
+    await expect(editor(page)).not.toContainText('INT. HALL - DAY');
+    await page.evaluate(() => {
+      const w = window as unknown as { stale: number; stop: boolean };
+      w.stale = 0;
+      w.stop = false;
+      const tick = () => {
+        const text = document.querySelector('[data-testid=pacing-summary]')?.textContent ?? '';
+        if (text.includes('INT. HALL - DAY')) w.stale++;
+        if (!w.stop) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+    await expect(summary(page)).toContainText('Longest scene:');
+    await expect(summary(page)).not.toContainText('INT. HALL - DAY');
+    const stale = await page.evaluate(() => {
+      (window as unknown as { stop: boolean }).stop = true;
+      return (window as unknown as { stale: number }).stale;
+    });
+    expect(stale).toBe(0);
   });
 });
 
@@ -346,6 +431,11 @@ test.describe('Typing with Pacing shown', () => {
     await page.keyboard.press('ArrowDown');
     await page.keyboard.type('Typing into a long script, one letter at a time. ', { delay: 60 });
     await page.keyboard.type('And a little more, to fill five seconds of it. ', { delay: 60 });
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('A new paragraph, which changes the number of blocks. ', {
+      delay: 60,
+    });
     await page.waitForTimeout(500);
     const long = await page.evaluate(
       () => (window as unknown as { longTasks: number[] }).longTasks,

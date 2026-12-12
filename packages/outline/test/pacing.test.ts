@@ -36,9 +36,18 @@ describe('pacingSeries', () => {
   });
 
   test('a page with no printed lines has a null share', () => {
-    const layout = paginate(parse(''), screenplay);
+    const { layout: real } = lay(`INT. ROOM - DAY\n\nHe waits.\n`);
+    // The same page, with nothing printed on it.
+    const layout = {
+      ...real,
+      pages: real.pages.map((page) => ({
+        ...page,
+        lines: page.lines.map((line) => ({ ...line, runs: [], right: undefined })),
+      })),
+    };
     const series = pacingSeries(layout);
-    for (const p of series) expect(p.share).toBeNull();
+    expect(series).toHaveLength(1);
+    expect(series[0]?.share).toBeNull();
   });
 
   test('a dual-dialogue row counts once', () => {

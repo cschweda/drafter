@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from './fixtures';
-import { palette, runCommand, setText, start, stored } from './modules';
+import { editor, palette, runCommand, setText, start, stored } from './modules';
 import { drafterDatabase, sampleSeenRows } from './seed';
 
 // Color by on the Structure strip (color-by and pacing design §7.1; plan Task 2): the block menu's
@@ -118,6 +118,8 @@ test.describe('Color by', () => {
     await dialog(page).getByRole('radio', { name: 'Inside or outside' }).check();
     await dialog(page).getByRole('button', { name: 'Close' }).click();
     await expect(dialog(page)).toBeHidden();
+    // Opened from the palette, which is gone by now: focus goes to the editor.
+    await expect(editor(page)).toBeFocused();
     await expect(strip(page).getByRole('list').getByRole('listitem')).toHaveText([
       'Inside',
       'Outside',
@@ -127,8 +129,15 @@ test.describe('Color by', () => {
     await expect(sceneBlock(page, /INT\. HALL/)).toHaveAccessibleName(/, inside$/);
     await expect(sceneBlock(page, /A ROOM/)).toHaveAccessibleName(/, no inside or outside$/);
     // The legend's button reopens the choice, with the current one chosen.
-    await legendButton(page).click();
+    // Opened with the keyboard: Safari doesn't focus a button on a click, so a click has none to return to.
+    await legendButton(page).focus();
+    await page.keyboard.press('Enter');
     await expect(dialog(page).getByRole('radio', { name: 'Inside or outside' })).toBeChecked();
+    // Closed without a change, it gives focus back to the button that opened it.
+    await page.keyboard.press('Escape');
+    await expect(dialog(page)).toBeHidden();
+    await expect(legendButton(page)).toBeFocused();
+    await page.keyboard.press('Enter');
     await dialog(page).getByRole('radio', { name: 'Scene color' }).check();
     await page.keyboard.press('Escape');
     await expect(legendButton(page)).toHaveCount(0);

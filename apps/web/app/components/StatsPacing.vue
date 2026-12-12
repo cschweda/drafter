@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import type { Layout } from '@drafter/layout';
 import {
   pacingSeries,
   rulerMarks,
+  type SceneIndex,
   type Strip,
   sceneDialogueShare,
   smoothed,
@@ -23,15 +25,34 @@ const editor = useEditor();
 const rates = useRates();
 const { settings, set } = useSettings();
 
-const index = computed(() => outline.index.value);
-/** The pages are ready when a layout exists and the index has been given pages from it. */
-const ready = computed(
-  () => !!layout.value && index.value.scenes.every((scene) => scene.pages !== null),
-);
-const series = computed(() => (layout.value && ready.value ? pacingSeries(layout.value) : []));
+// What is drawn is a snapshot: the index and the layout together, taken when a layout that matches
+// the script arrives (design §4: after typing pauses, not on every keystroke). While the next
+// layout is pending the last snapshot stays, so the chart, the tables, and an opened disclosure
+// aren't torn down by every new paragraph. A load is another script: nothing of the last is kept.
+interface Snapshot {
+  index: SceneIndex;
+  layout: Layout;
+}
+const snapshot = shallowRef<Snapshot | null>(null);
+function take() {
+  const next = layout.value;
+  const current = outline.index.value;
+  // A scene without pages means the layout is for another version of the script.
+  if (next && current.scenes.every((scene) => scene.pages !== null)) {
+    snapshot.value = { index: current, layout: next };
+  }
+}
+watch(layout, take, { immediate: true });
+const forgetOnLoad = editor.onChange((changes) => {
+  if (changes === null) snapshot.value = null;
+});
+onBeforeUnmount(forgetOnLoad);
+
+const index = computed(() => snapshot.value?.index ?? null);
+const series = computed(() => (snapshot.value ? pacingSeries(snapshot.value.layout) : []));
 const pageCount = computed(() => series.value[series.value.length - 1]?.page ?? 0);
 const acts = computed(() =>
-  layout.value && ready.value ? actStarts(index.value, layout.value) : [],
+  snapshot.value ? actStarts(snapshot.value.index, snapshot.value.layout) : [],
 );
 const hasActs = computed(() => acts.value.length > 0);
 /** What is chosen, as shown: a stored Your acts with none marked is shown as None, and draws no lines. */
@@ -41,17 +62,24 @@ const guide = computed<PacingGuide>(() => {
 });
 const lines = computed(() => guideLines(guide.value, pageCount.value, acts.value));
 
-const summary = computed(() => summaryLine(index.value.scenes, series.value));
+const summary = computed(() => summaryLine(index.value?.scenes ?? [], series.value));
 const rows = computed(() =>
-  layout.value && ready.value
-    ? sceneRows(index.value.scenes, sceneDialogueShare(index.value, layout.value), rates.value)
+  snapshot.value
+    ? sceneRows(
+        snapshot.value.index.scenes,
+        sceneDialogueShare(snapshot.value.index, snapshot.value.layout),
+        rates.value,
+      )
     : [],
 );
 const perPage = computed(() => pageRows(series.value));
 
 function goTo(at: number) {
-  const scene = index.value.scenes[at];
-  if (scene) editor.goto(scene.span.from);
+  const shown = index.value?.scenes[at];
+  if (!shown) return;
+  // The same scene in the live script if it is still where it was; else where it was.
+  const live = outline.index.value.scenes[at];
+  editor.goto((live?.heading === shown.heading ? live : shown).span.from);
 }
 
 // The chart is drawn in pixels at the width it has, so its text keeps its size on a phone.
@@ -76,11 +104,11 @@ onBeforeUnmount(() => observer?.disconnect());
 const pxPerPage = computed(() => (pageCount.value > 0 ? width.value / pageCount.value : 0));
 const linesOnPage = computed(() => {
   const map = new Map<number, number>();
-  for (const page of layout.value?.pages ?? []) map.set(page.number, page.lines.length);
+  for (const page of snapshot.value?.layout.pages ?? []) map.set(page.number, page.lines.length);
   return map;
 });
 const bars = computed(() => {
-  const scenes = index.value.scenes;
+  const scenes = index.value?.scenes ?? [];
   const most = Math.max(1, ...scenes.map((s) => s.pages?.eighths ?? 0));
   const out: Array<{ at: number; x: number; w: number; y: number; h: number }> = [];
   scenes.forEach((scene, at) => {
@@ -118,9 +146,9 @@ const guideMarks = computed(() => {
   let lastLabel = Number.NEGATIVE_INFINITY;
   return lines.value.map((g) => {
     const x = (g.page - 1) * pxPerPage.value;
-    const label = x - lastLabel >= 96;
-    if (label) lastLabel = x;
-    return { ...g, x, label, end: x > width.value - 100 };
+    const showLabel = x - lastLabel >= 96;
+    if (showLabel) lastLabel = x;
+    return { ...g, x, showLabel, end: x > width.value - 100 };
   });
 });
 
@@ -142,9 +170,8 @@ const scrollsPages = useScrollsSideways(byPage);
     <div class="title-row">
       <h2 id="stats-pacing" tabindex="-1">Pacing</h2>
     </div>
-    <p v-if="!layout" class="note">Pacing waits for the pages.</p>
+    <p v-if="!index" class="note">Pacing waits for the pages.</p>
     <DEmpty v-else-if="index.scenes.length === 0" icon="i-lucide-clapperboard">No scenes yet. Each scene heading you write shows here.</DEmpty>
-    <p v-else-if="!ready" class="note">Pacing waits for the pages.</p>
     <template v-else>
       <fieldset class="guides">
         <legend>Guides</legend>
@@ -175,9 +202,9 @@ const scrollsPages = useScrollsSideways(byPage);
           focusable="false"
           data-testid="pacing-chart"
         >
-          <g v-for="g in guideMarks" :key="`${g.label}-${g.page}`" class="guide" data-testid="pacing-guide-line">
+          <g v-for="(g, at) in guideMarks" :key="at" class="guide" data-testid="pacing-guide-line">
             <line :x1="g.x" :x2="g.x" y1="14" :y2="LINE_BOTTOM + 2" />
-            <text v-if="g.label" :x="g.end ? g.x - 3 : g.x + 3" y="10" :text-anchor="g.end ? 'end' : 'start'">
+            <text v-if="g.showLabel" :x="g.end ? g.x - 3 : g.x + 3" y="10" :text-anchor="g.end ? 'end' : 'start'">
               {{ g.label }}, p. {{ g.page }}
             </text>
           </g>
@@ -201,7 +228,7 @@ const scrollsPages = useScrollsSideways(byPage);
         </svg>
       </div>
       <ul v-if="lines.length > 0" class="sr-only">
-        <li v-for="g in lines" :key="`${g.label}-${g.page}`">{{ g.label }}, page {{ g.page }}</li>
+        <li v-for="(g, at) in lines" :key="at">{{ g.label }}, page {{ g.page }}</li>
       </ul>
 
       <div

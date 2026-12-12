@@ -720,7 +720,12 @@ export function registerBuiltinCommands(): void {
     'strip-color-by': {
       enabled: () =>
         isFountain() && settings.value.structureStrip && window.matchMedia(WIDE_QUERY).matches,
-      why: () => (isMarkdown() ? NOT_FOR_MARKDOWN : 'Turn on the structure strip first.'),
+      why: () =>
+        isMarkdown()
+          ? NOT_FOR_MARKDOWN
+          : !window.matchMedia(WIDE_QUERY).matches
+            ? 'The structure strip needs a wider window.'
+            : 'Turn on the structure strip first.',
       run: () => openColorBy(),
     },
     'fold-all': { run: onEditor((v) => foldAll(v)) },
