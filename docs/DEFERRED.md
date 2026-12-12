@@ -246,6 +246,7 @@ Threads (v0.29.0) leaves, from `docs/drafter-threads-design.md` §3 and the buil
 Color by and pacing (v0.29.0) leave, from `docs/drafter-color-by-and-pacing-design.md` §3 and the build's reviews:
 
 - **Pacing for novels.** The section is for scripts and plays; a novel and a Markdown document have no pages of dialogue to read, and the Stats tab shows them no Pacing. A novel's rhythm (chapter lengths, how much is dialogue) is a separate design.
+- **Pacing, left from its final review (12 December 2026).** Pacing draws from the last layout that matched the script, so it stays up while you type. Three edges remain: a layout of the script you just left that arrives late is shown for a moment if the new script has the same number of blocks (the match is by count, as it is for the strip and the Outline; the cure is to skip any layout asked for before the load); if the layout worker fails, the last numbers stay with no note that they are old (the strip says so; Pacing doesn't yet); and the test that another script never shows the first one's numbers watches too late to be a sure guard.
 - **Color by in exports, the Story Atlas, and the Lanes** (design §3). The choice colors the strip only.
 - **A scene in more than 18 threads draws 18 bands** (the block is 18 px tall); its name lists every thread.
 - **Color by is offered on scene blocks only**, not on a section's block. Nuxt UI's menu has checkbox items and no radio items, so the block menu's Color by is a group of checked items; the legend's button opens a real radio choice.
