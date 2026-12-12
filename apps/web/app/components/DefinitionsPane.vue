@@ -42,10 +42,30 @@ watch(shown, (now) => {
 });
 
 const percent = computed(() => Math.round(progress.value * 100));
+
+// Download and Cancel take each other's place, and both give way to the entry: the button that
+// had the focus is gone each time, and focus fell to the page, where Escape no longer closed the
+// tab and a screen reader heard nothing. Focus follows to what took the button's place, and the
+// status line says what happened.
+const root = useTemplateRef<HTMLElement>('root');
+watch(state, async (now, before) => {
+  if (now !== 'downloading' && before !== 'downloading') return;
+  const held = !!root.value?.contains(document.activeElement);
+  if (now === 'downloading') status.value = 'Downloading the dictionary.';
+  else if (now === 'ready') status.value = 'The dictionary is downloaded.';
+  else if (!problem.value) status.value = 'The download was cancelled.';
+  await nextTick();
+  if (!held || root.value?.contains(document.activeElement)) return;
+  const next =
+    now === 'ready'
+      ? root.value?.querySelector<HTMLElement>('input[type="search"]')
+      : root.value?.querySelector<HTMLElement>('.get button');
+  next?.focus();
+});
 </script>
 
 <template>
-  <div class="definitions" @keydown.esc.stop="definitions.close(true)">
+  <div ref="root" class="definitions" @keydown.esc.stop="definitions.close(true)">
     <div class="tools">
       <form class="search" role="search" @submit.prevent="submit">
         <label :for="`${uid}-q`">Look up</label>

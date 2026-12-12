@@ -259,7 +259,8 @@ const SUPPORT_PROVIDERS = SUPPORT_ROUTES.sponsor ? 'Ko-fi and GitHub' : 'Ko-fi';
       Drafter checks the file against the one it expects, keeps it in its own storage on your device,
       and <strong>looks every word up there</strong>: no word you look up is sent anywhere, ever.
       <strong>Remove</strong> deletes it. “More on w1913.com” is an ordinary link: it opens that page
-      in your browser only when you click it.
+      in your browser only when you click it, and then that site sees which dictionary entry you
+      asked it for.
     </p>
 
     <h2 id="modules">Script modules</h2>
