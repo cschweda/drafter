@@ -181,9 +181,9 @@ She counts the keys twice.</code></pre>
     <h2 id="not-yet">Not yet</h2>
     <p>
       Threads don’t yet appear in exports (PDF, HTML, or the Story Atlas’s own
-      pictures), in the Structure strip’s colors, or in the script’s margin, and
-      Drafter doesn’t yet chart a pace from them. Those are listed in the
-      project’s plans.
+      pictures) or in the script’s margin. Those are listed in the project’s
+      plans. The Structure strip can already color its scenes by thread; see
+      <a href="/docs/#color-by">Color by</a>.
     </p>
   </article>
 </template>

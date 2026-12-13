@@ -662,6 +662,7 @@ test.describe("the Inspector's header", () => {
       'Overview',
       'Characters',
       'Character by scene',
+      'Pacing',
     ]);
     // Above the first section.
     const first = await stats.getByRole('heading', { name: 'Overview', level: 2 }).boundingBox();

@@ -351,6 +351,7 @@ test.describe("the strip's block menu", () => {
       'Go to',
       'History of this scene…',
       'Scaffold for this scene',
+      'Color by',
     ]);
     await page.keyboard.press('Escape');
     await expect(openMenu(page)).toHaveCount(0);

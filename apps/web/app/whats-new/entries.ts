@@ -45,6 +45,15 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   // An entry made before its release takes the next release's version, and the release sets its
   // date (a test lets an entry newer than the CHANGELOG's newest release wait for its section).
   {
+    id: 'v0.29.0-color-by-pacing',
+    date: '2026-12-12',
+    version: '0.29.0',
+    kind: 'New',
+    title: 'Color the strip, and see the script’s pacing',
+    text: 'The Structure strip can color its scenes by inside or outside, day or night, or thread, with a legend in words. The Stats tab has a new Pacing section: each scene’s length along the pages, the share of each page that is dialogue, and guides for three acts, five acts, or your own.',
+    link: { href: '/docs/#color-by', label: 'Color by and Pacing' },
+  },
+  {
     id: 'v0.29.0-definitions',
     date: '2026-11-27',
     version: '0.29.0',

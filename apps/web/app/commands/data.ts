@@ -581,6 +581,14 @@ export const COMMAND_DATA: readonly CommandData[] = [
     keys: 'Mod-Alt-o',
     global: true,
   },
+  // Color by (color-by and pacing design §7.1): what the strip's scenes are colored by.
+  {
+    id: 'strip-color-by',
+    title: 'Color the strip by…',
+    group: 'View',
+    icon: 'i-lucide-palette',
+    keywords: ['map', 'script map'],
+  },
   { id: 'fold-all', title: 'Fold all', group: 'View', keys: 'Ctrl-Alt-[' },
   { id: 'unfold-all', title: 'Unfold all', group: 'View', keys: 'Ctrl-Alt-]' },
   // Condense and expand (Phase 2 design §6.4): the names a writer looks for, for folding.

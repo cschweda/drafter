@@ -9,7 +9,7 @@ import {
 } from '@drafter/cast';
 import type { Block, Doc } from '@drafter/fountain';
 import { noteEntries, wholeMarkOf } from '@drafter/notes';
-import type { Scene, SceneIndex, Section } from '@drafter/outline';
+import { type Scene, type SceneIndex, topSections } from '@drafter/outline';
 import type { Template } from '@drafter/templates';
 import { isStub } from './gaps';
 import { sentenceEnd } from './summaries';
@@ -19,24 +19,6 @@ import { placeWords } from './words';
 // A play's own parts (story-atlas design §5.1; Calls 16, 27, 28): the interval, each scene's
 // setting, who's on stage from when to when, the sentence that says who moves, and the pairs who
 // share the stage most. Every scan is one pass over the writer's text.
-
-/** A heading that names an act: "Act One", "ACT 2: …"; never "Actors". */
-const ACT_HEADING = /^act\b/i;
-
-/**
- * The acts, only as the writer marks them ("Maybe be cautious in dividing into acts until more is
- * written or the acts are specified"): the `#` sections, in order; else the sections whose heading
- * starts "Act" (at the shallowest depth they use). Sequences at `##` alone are no acts, and a
- * play of scenes with no act marked is one run.
- */
-export function topSections(index: SceneIndex): Section[] {
-  const top = index.sections.filter((s) => s.depth === 1);
-  if (top.length > 0) return top;
-  const named = index.sections.filter((s) => ACT_HEADING.test(s.title.trim()));
-  if (named.length === 0) return [];
-  const depth = Math.min(...named.map((s) => s.depth));
-  return named.filter((s) => s.depth === depth);
-}
 
 /**
  * The interval (Call 27). A play of two acts or more has one by default, after Act 1; the first

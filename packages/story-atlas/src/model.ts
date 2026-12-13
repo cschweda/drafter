@@ -8,6 +8,7 @@ import {
   type Section,
   sceneIndex,
   structureStrip,
+  topSections,
 } from '@drafter/outline';
 import { scriptAuthor } from '@drafter/render-html-file';
 import type { Template } from '@drafter/templates';
@@ -15,7 +16,7 @@ import { defaultStatus, finishedMap, gapsOf, isPlanned, isStub } from './gaps';
 import { STORY_ATLAS_LIMITS } from './limits';
 import { pickQuotes, quoteCandidates, quoteKey, signatureLines } from './lines';
 import { mailtoOf } from './mailto';
-import { intervalOf, movesSentence, pairsOf, settingOf, stageLines, topSections } from './stage';
+import { intervalOf, movesSentence, pairsOf, settingOf, stageLines } from './stage';
 import { actMood, hooksOf, sceneLine, threadsOf } from './summaries';
 import type {
   MapAct,
