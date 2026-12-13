@@ -8,7 +8,8 @@
 # run starts once this file is on main. A pull request that changes this file runs it too, on that
 # pull request's code, so a change to it is tested before it is merged.
 #
-# It uses no secret, and nothing requires it: it reports, it doesn't block.
+# It uses no secret (the run's own read-only token asks how the last night went), and nothing
+# requires it: it reports, it doesn't block.
 name: nightly
 
 on:
@@ -25,6 +26,8 @@ on:
 
 permissions:
   contents: read
+  # To read the last night's result.
+  actions: read
 
 concurrency:
   group: nightly-${{ github.event.pull_request.number || inputs.ref || 'staging' }}
@@ -32,6 +35,9 @@ concurrency:
 
 jobs:
   # A night with nothing new on staging runs nothing: the last run already said how it stands.
+  # Unless the last run failed: then a quiet night would turn the mark green with the fault still
+  # there (Definitions failed in WebKit on 2026-12-01, and eleven green nights followed with
+  # nothing run). A failed night is run again every night until it passes.
   changed:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -42,13 +48,22 @@ jobs:
         with:
           ref: ${{ github.event_name == 'pull_request' && github.sha || inputs.ref || 'staging' }}
           persist-credentials: false
-      - name: Whether anything was committed in the last day
+      - name: Whether anything was committed in the last day, or the last night failed
         id: since
         env:
           EVENT: ${{ github.event_name }}
+          GH_TOKEN: ${{ github.token }}
         run: |
+          # The last scheduled run that finished; this run is still in progress, so it isn't it.
+          # If the question itself fails, the answer is "unknown" and the tests run.
+          last=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow nightly.yml --event schedule \
+            --status completed --limit 1 --json conclusion --jq '.[0].conclusion // "none"' || echo unknown)
+          echo "The last night: $last."
           if [ "$EVENT" != schedule ] || [ -n "$(git log -1 --since='25 hours ago' --format=%H)" ]; then
             echo "run=true" >> "$GITHUB_OUTPUT"
+          elif [ "$last" != success ] && [ "$last" != none ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "Nothing new, but the last night didn't pass: running again."
           else
             echo "run=false" >> "$GITHUB_OUTPUT"
             echo "Nothing new since the last run."

@@ -117,14 +117,22 @@ function create(): DefinitionsSession {
 
   /** drafter.dev's copy, from its own origin, read with progress. */
   async function fetchOwn(signal: AbortSignal): Promise<Uint8Array> {
-    const response = await fetch(DEFINITIONS_PATH, { signal, cache: 'no-store' });
+    // The browser's own words for a lost connection ("Failed to fetch", "Load failed") say nothing
+    // to a writer; a Cancel is told apart by the signal, not by the message.
+    const lost = () =>
+      new Error('Couldn’t download the dictionary. Check the connection and try again.');
+    const response = await fetch(DEFINITIONS_PATH, { signal, cache: 'no-store' }).catch(() => {
+      throw lost();
+    });
     if (!response.ok || !response.body)
       throw new Error('Couldn’t download the dictionary. Try again.');
     const bytes = new Uint8Array(DEFINITIONS_SOURCE.size);
     let received = 0;
     const reader = response.body.getReader();
     for (;;) {
-      const { done, value } = await reader.read();
+      const { done, value } = await reader.read().catch(() => {
+        throw lost();
+      });
       if (done) break;
       if (received + value.byteLength > bytes.byteLength)
         throw new Error('The dictionary isn’t the expected file.');
@@ -136,7 +144,7 @@ function create(): DefinitionsSession {
   }
 
   async function download() {
-    if (state.value === 'downloading') return;
+    if (downloading()) return;
     problem.value = '';
     progress.value = 0;
     state.value = 'downloading';
@@ -167,16 +175,24 @@ function create(): DefinitionsSession {
     }
   }
 
+  // (A function, so the answer is read afresh after each wait.)
+  const downloading = () => state.value === 'downloading';
+
   async function lookUp(text: string) {
     const word = lookupWord(text);
     if (!word) return;
     query.value = word;
+    // While the dictionary downloads there is nothing to ask: the worker would say "missing", and
+    // that put Download back beside a download still running. The word waits, and is looked up
+    // when the file is in.
+    if (downloading()) return;
     problem.value = '';
     busy.value = true;
     try {
       const reply = await ask({ type: 'lookup', word });
       if (reply.type === 'missing') {
-        state.value = 'absent';
+        // A download begun while this question was out is still running: leave it its state.
+        if (!downloading()) state.value = 'absent';
         shown.value = null;
       } else if (reply.type === 'failed') {
         problem.value =

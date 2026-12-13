@@ -30,10 +30,12 @@ test.describe('Definitions', () => {
     await start(page);
     await lookUpAt(page, 'INT. HALL - DAY\n\nHe goeth to the window.\n', 'goeth');
     await expect(panel(page)).toContainText('“goeth” will be looked up once it’s downloaded.');
+    // By the keyboard, so focus is on the button as it gives way: it must not fall to the page.
     await panel(page)
       .getByRole('button', { name: /^Download/ })
-      .click();
-    // The word that waited is looked up once the file is in.
+      .press('Enter');
+    // The word that waited is looked up once the file is in, and focus is still in the tab.
+    await expect(search(page)).toBeFocused({ timeout: 60_000 });
     await expect(panel(page).getByRole('heading', { level: 3 })).toContainText('Go', {
       timeout: 60_000,
     });
@@ -67,10 +69,45 @@ test.describe('Definitions', () => {
     await openSettings(page);
     const row = page.getByRole('group', { name: 'Definitions' });
     await expect(row).toContainText('8.1 MB, downloaded once from this site');
-    await row.getByRole('button', { name: 'Download' }).click();
-    await expect(row.getByRole('button', { name: 'Remove' })).toBeVisible({ timeout: 60_000 });
+    // By the keyboard: focus follows to each button that takes the last one's place.
+    await row.getByRole('button', { name: 'Download' }).press('Enter');
+    await expect(row.getByRole('button', { name: 'Remove' })).toBeFocused({ timeout: 60_000 });
     await expect(row).toContainText('Downloaded.');
-    await row.getByRole('button', { name: 'Remove' }).click();
-    await expect(row.getByRole('button', { name: 'Download' })).toBeVisible();
+    await row.getByRole('button', { name: 'Remove' }).press('Enter');
+    await expect(row.getByRole('button', { name: 'Download' })).toBeFocused();
+  });
+
+  test('a download that fails says so in plain words, and a word looked up meanwhile waits', async ({
+    page,
+  }) => {
+    await start(page);
+    await lookUpAt(page, 'INT. HALL - DAY\n\nHe goeth to the window.\n', 'goeth');
+    // The file arrives slowly, then not at all.
+    let release = () => {};
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route('**/definitions/*.json.gz', async (route) => {
+      await held;
+      await route.abort('connectionreset');
+    });
+    await panel(page)
+      .getByRole('button', { name: /^Download/ })
+      .click();
+    await expect(panel(page).getByRole('button', { name: 'Cancel' })).toBeVisible();
+    // Look up again while it downloads: the download stays, with its Cancel, and no second Download.
+    // (From where focus is: on a phone the tab covers the editor.)
+    await page.keyboard.press('Shift+F7');
+    // Long enough for a lookup to have come back and (before the fix) put Download back.
+    await page.waitForTimeout(500);
+    await expect(panel(page).getByRole('button', { name: 'Cancel' })).toBeVisible();
+    await expect(panel(page).getByRole('button', { name: /^Download/ })).toHaveCount(0);
+    release();
+    await expect(panel(page).getByRole('alert')).toHaveText(
+      'Couldn’t download the dictionary. Check the connection and try again.',
+    );
+    await expect(panel(page).getByRole('button', { name: /^Download/ })).toBeVisible();
+    // The word still waits.
+    await expect(panel(page)).toContainText('“goeth” will be looked up once it’s downloaded.');
   });
 });

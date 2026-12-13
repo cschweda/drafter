@@ -298,6 +298,15 @@ const LONG_LIST = 10;
 const mine = computed(() => settings.value.personalDictionary);
 // Definitions' row (definitions design §7.1): its state is read when the dialog first shows it.
 const definitions = useDefinitions();
+// Download, Cancel, and Remove take each other's place: focus follows to the button that is there
+// now, and doesn't fall to the dialog.
+const definitionsActions = useTemplateRef<HTMLElement>('definitionsActions');
+watch(definitions.state, async () => {
+  const held = !!definitionsActions.value?.contains(document.activeElement);
+  await nextTick();
+  if (held && !definitionsActions.value?.contains(document.activeElement))
+    definitionsActions.value?.querySelector<HTMLElement>('button')?.focus();
+});
 const fromWhere = isDesktopBuild() ? 'from GitHub' : 'from this site';
 onMounted(() => {
   if (definitions.state.value === 'unknown') void definitions.refresh();
@@ -587,7 +596,7 @@ const licences = HELP_PAGES.find((page) => page.id === 'help-licences');
               {{ definitions.problem.value }}
             </p>
           </div>
-          <div class="definitions-actions">
+          <div ref="definitionsActions" class="definitions-actions">
             <template v-if="definitions.state.value === 'downloading'">
               <progress
                 :value="Math.round(definitions.progress.value * 100)"
