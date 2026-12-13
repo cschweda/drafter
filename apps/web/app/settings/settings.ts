@@ -1,3 +1,4 @@
+import type { ColorBy } from '@drafter/cast';
 import { SPELL_LANGUAGES, type SpellLanguage } from '@drafter/spell';
 import type { Paper } from '@drafter/templates';
 import { type Ref, readonly, shallowRef } from 'vue';
@@ -53,6 +54,10 @@ export interface Settings {
   structureStrip: boolean;
   /** The Outline as its tree or as thread lanes (threads design §7.3); the tree by default. */
   outlineView: OutlineView;
+  /** What the Structure strip colors its scenes by: each scene's own color by default (color-by and pacing design §7.1). */
+  stripColorBy: StripColorBy;
+  /** The guide lines on the Stats tab's Pacing chart: none by default (color-by and pacing design §7.1). */
+  pacingGuide: PacingGuide;
   /** The lanes as a table, for a screen reader or by choice (threads design §7.3). */
   threadsAsTable: boolean;
   /** The paper of a Markdown document's PDF: US Letter by default (Markdown PDF design §6, Call 20). A script's PDF uses its template's. */
@@ -79,6 +84,10 @@ export interface Settings {
 
 export type CompareView = 'changes' | 'pages';
 export type DiffLayout = 'unified' | 'split';
+export type StripColorBy = ColorBy;
+export const STRIP_COLOR_BYS: readonly StripColorBy[] = ['scene', 'inside', 'time', 'thread'];
+export type PacingGuide = 'none' | 'three' | 'five' | 'yours';
+export const PACING_GUIDES: readonly PacingGuide[] = ['none', 'three', 'five', 'yours'];
 export type OutlineView = 'tree' | 'lanes';
 export const OUTLINE_VIEWS: readonly OutlineView[] = ['tree', 'lanes'];
 export const COMPARE_VIEWS: readonly CompareView[] = ['changes', 'pages'];
@@ -115,6 +124,8 @@ export const DEFAULT_SETTINGS: Settings = {
   personalDictionary: [],
   structureStrip: false,
   outlineView: 'tree',
+  stripColorBy: 'scene',
+  pacingGuide: 'none',
   threadsAsTable: false,
   markdownPaper: 'letter',
   diffColors: 'red-green',
@@ -139,6 +150,8 @@ function isValid(key: keyof Settings, value: unknown): boolean {
   if (key === 'sourceContrast' || key === 'scriptContrast') return isContrast(value);
   if (key === 'cardSize') return (CARD_SIZES as readonly unknown[]).includes(value);
   if (key === 'outlineView') return (OUTLINE_VIEWS as readonly unknown[]).includes(value);
+  if (key === 'stripColorBy') return (STRIP_COLOR_BYS as readonly unknown[]).includes(value);
+  if (key === 'pacingGuide') return (PACING_GUIDES as readonly unknown[]).includes(value);
   if (key === 'markdownPaper') return (PAPERS as readonly unknown[]).includes(value);
   if (key === 'diffColors') return (DIFF_COLORS as readonly unknown[]).includes(value);
   if (key === 'compareView') return (COMPARE_VIEWS as readonly unknown[]).includes(value);

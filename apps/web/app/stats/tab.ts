@@ -7,7 +7,7 @@ import { STATS_TAB_ID, showInInspector, WIDE_QUERY } from '~/utils/panes';
 // open it in the Inspector beside the editor (fresh-look design §3.3), or as the one pane's tab on a phone,
 // and focus goes to a section's heading.
 
-export type StatsSection = 'overview' | 'characters' | 'grid';
+export type StatsSection = 'overview' | 'characters' | 'grid' | 'pacing';
 
 /** The id of a section's heading in StatsPane, which focus and the links at the top go to. */
 export const sectionHeadingId = (section: StatsSection): string => `stats-${section}`;

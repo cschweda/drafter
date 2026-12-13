@@ -4,7 +4,13 @@ import { EditorSelection, EditorState } from '@codemirror/state';
 import { describe, expect, test } from 'vitest';
 import type { LookupBuild } from 'w1913';
 import { DEFINITIONS_SIZE_LABEL, DEFINITIONS_SOURCE, isTheFile } from '../app/definitions/source';
-import { hasDefinitions, readDefinitions, saveDefinitions } from '../app/definitions/store';
+import {
+  hasDefinitions,
+  readDefinitions,
+  saveDefinitions,
+  storable,
+  storedBytes,
+} from '../app/definitions/store';
 import { wordToLookUp } from '../app/definitions/word';
 import { spellMenuItems } from '../app/spell/menu-items';
 import {
@@ -119,6 +125,26 @@ describe('the word Look up takes', () => {
     // A selection that is no phrase: the word at the point.
     expect(wordToLookUp(at(0, 38), 12)).toBe('saunter');
   });
+
+  // The editor's own idea of a word stops at an apostrophe, so "don't" was looked up as "don".
+  test('wordToLookUp keeps a contraction whole and drops a possessive', () => {
+    const word = (doc: string, at: number) =>
+      wordToLookUp(EditorState.create({ doc, selection: EditorSelection.single(at) }));
+    for (const at of [1, 3, 4, 5]) expect(word('don’t go', at)).toBe('don’t');
+    expect(word("At nine o'clock.", 9)).toBe("o'clock");
+    expect(word("At nine o'clock.", 12)).toBe("o'clock");
+    expect(word('Mara’s coat', 2)).toBe('Mara');
+    expect(word('Mara’s coat', 6)).toBe('Mara');
+    expect(
+      wordToLookUp(
+        EditorState.create({ doc: 'Mara’s coat', selection: EditorSelection.single(0, 6) }),
+      ),
+    ).toBe('Mara');
+    // A quoted word is not a contraction: the mark at its edge is left out.
+    expect(word("He said 'go' twice.", 10)).toBe('go');
+    // A hyphen still parts two words: the one at the point.
+    expect(word('a well-known face', 4)).toBe('well');
+  });
 });
 
 describe('the store', () => {
@@ -128,6 +154,22 @@ describe('the store', () => {
     await expect(saveDefinitions(gz)).rejects.toThrow('isn’t the expected file');
     expect(await hasDefinitions()).toBe(false);
     expect(await isTheFile(gz)).toBe(false);
+  });
+
+  // Safari can't put a Blob in IndexedDB in a private window ("Error preparing Blob/File data to
+  // be stored in object store"), so the row holds plain bytes, which every browser can store.
+  test('what a row keeps is plain bytes, never a Blob, and exactly the file’s', () => {
+    const padded = new Uint8Array(gz.byteLength + 64);
+    padded.set(gz, 8);
+    const kept = storable(padded.subarray(8, 8 + gz.byteLength));
+    expect(kept).toBeInstanceOf(ArrayBuffer);
+    expect(kept.byteLength).toBe(gz.byteLength);
+    expect(new Uint8Array(kept)).toEqual(gz);
+  });
+
+  test('reads a row of bytes, and a row an earlier build stored as a Blob', async () => {
+    expect(await storedBytes(storable(gz))).toEqual(gz);
+    expect(await storedBytes(new Blob([gz]))).toEqual(gz);
   });
 
   test('names its size as the writer reads it', () => {

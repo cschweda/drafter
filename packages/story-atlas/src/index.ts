@@ -1,3 +1,4 @@
+export { topSections } from '@drafter/outline';
 export {
   defaultStatus,
   finishedMap,
@@ -32,7 +33,6 @@ export {
   pairsOf,
   settingOf,
   stageLines,
-  topSections,
 } from './stage';
 export {
   actMood,

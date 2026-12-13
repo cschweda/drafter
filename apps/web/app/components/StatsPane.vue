@@ -94,6 +94,7 @@ const absences = computed(() => {
         </ul>
       </template>
     </section>
+    <StatsPacing v-if="!markdown" />
   </div>
 </template>
 

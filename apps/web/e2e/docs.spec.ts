@@ -971,6 +971,8 @@ test.describe('from the app', () => {
   });
 
   test('lists the pages in the command palette', async ({ page }) => {
+    // A new tab for each page: about 1.4 s apiece in WebKit on CI, which is past 30 s for them all.
+    test.slow();
     // Loaded once: the palette is opened again in the same tab for each page, as a writer would.
     await start(page);
     for (const { title, path } of HELP_PAGES) {

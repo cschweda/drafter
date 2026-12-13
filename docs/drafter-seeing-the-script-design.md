@@ -6,7 +6,7 @@
 
 **Renumbered (2026-10-31):** Production (revisions, locked pages, breakdowns, sides) became v0.27.0, so Part 2 below is now **v0.28.0**, Plan F v0.29.0, the `.drafter` package v0.30.0, and Plans G and H v0.31.0 and v0.32.0. The numbers below are as first decided.
 
-**Part 2's storylines are replaced (2026-11-26):** the storylines half of Part 2 (§6, the Timeline, the margin marks) is superseded by [the Threads design](drafter-threads-design.md), built as v0.29.0 as **Threads** and **Lanes**; the script map (the strip's Color by) and pacing remain open (see DEFERRED.md, Seeing the script).
+**Part 2's storylines are replaced (2026-11-26):** the storylines half of Part 2 (§6, the Timeline, the margin marks) is superseded by [the Threads design](drafter-threads-design.md), built as v0.29.0 as **Threads** and **Lanes**; the script map (the strip's Color by) and pacing are replaced by [the Color by and pacing design](drafter-color-by-and-pacing-design.md), built for v0.29.0: **§7 (the script map) and §8.1 (the pacing view) below are replaced by it.**
 
 **Release numbers (decided 2026-10-30, after this design):** v0.20.0 went to the formats release (`drafter convert`, footnotes in Markdown documents), so Part 1 is **v0.21.0**; **Export as HTML** (and EPUB) is v0.22.0; **a fresh look** (the UI refresh) v0.23.0; **Drafts and Cuts** v0.24.0; **Novel** v0.26.0; Part 2 is **v0.27.0**; Plan F, the Workbook, v0.28.0; the `.drafter` package v0.29.0; and Plans G and H v0.30.0 and v0.31.0, their letters unchanged. The numbers below are the current ones; the Calls and the controller's rulings keep the numbers they were made with.
 

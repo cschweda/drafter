@@ -45,7 +45,7 @@ const PREFIX =
   /^(?:(?<both>INT\.?\s*\/\s*EXT|EXT\.?\s*\/\s*INT|I\/E|E\/I)\b\.?|(?<one>INT|EXT|EST)(?:\.|(?=\s)|$))/i;
 
 /** Whether a heading's text says inside, outside, both, or neither, by its prefix; and the prefix. */
-function prefixOf(text: string): { inside: Place['inside']; length: number } {
+export function prefixOf(text: string): { inside: Place['inside']; length: number } {
   const match = PREFIX.exec(text.trimStart());
   if (!match) return { inside: 'none', length: 0 };
   const length = match[0].length + (text.length - text.trimStart().length);

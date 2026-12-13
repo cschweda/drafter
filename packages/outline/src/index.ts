@@ -7,6 +7,7 @@ export {
   SCENE_COLORS,
   type SceneColor,
 } from '@drafter/notes';
+export { topSections } from './acts';
 export { expandOutline, STAGE_STUB, STUB_HEADING, scriptFromMarkdown } from './expand';
 export {
   type Headed,
@@ -28,6 +29,14 @@ export {
   targetBefore,
   upTarget,
 } from './move';
+export {
+  guidePages,
+  mostDialogue,
+  type PageShare,
+  pacingSeries,
+  sceneDialogueShare,
+  smoothed,
+} from './pacing';
 export { sceneIndex, startsScene, unwritten } from './scene-index';
 export {
   linesPerPage,

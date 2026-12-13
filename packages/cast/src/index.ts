@@ -1,4 +1,5 @@
 export { type Absence, absencesOf, LONG_ABSENCE_PAGES } from './absences';
+export { type ColorBy, colorValues } from './color-by';
 export {
   type Cast,
   type Character,

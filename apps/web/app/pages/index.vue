@@ -240,6 +240,7 @@ onBeforeUnmount(() => {
     <SceneDetailsDialog />
     <ThreadsDialog />
     <ThreadEditDialog />
+    <ColorByDialog />
     <NewNoteDialog />
     <SettingsDialog />
     <HistoryDialog />

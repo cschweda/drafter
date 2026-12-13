@@ -293,7 +293,7 @@ test.describe('writing stats', () => {
     await start(page);
     await runCommand(page, 'Show stats');
     const links = page.getByRole('navigation', { name: 'Stats sections' }).getByRole('link');
-    await expect(links).toHaveText(['Overview', 'Characters', 'Character by scene']);
+    await expect(links).toHaveText(['Overview', 'Characters', 'Character by scene', 'Pacing']);
     await links.nth(1).click();
     await expect(heading(page, 'Characters')).toBeFocused();
     await expect(heading(page, 'Characters')).toBeInViewport();
