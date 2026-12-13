@@ -37,6 +37,7 @@ test('opens the editor with the sample on a first run', async ({ desktop }) => {
         modules: Object.keys(bridge?.modules ?? {}).sort(),
         updates: Object.keys(bridge?.updates ?? {}).sort(),
         editor: Object.keys(bridge?.editor ?? {}).sort(),
+        definitions: Object.keys(bridge?.definitions ?? {}).sort(),
         // For About Drafter: plain strings, nothing to call.
         runtime: Object.entries(bridge?.runtime ?? {}).map(([k, v]) => [k, typeof v]),
         keys: Object.keys(bridge ?? {}).sort(),
@@ -63,7 +64,10 @@ test('opens the editor with the sample on a first run', async ({ desktop }) => {
     modules: ['list', 'setNetwork'],
     updates: ['check', 'install', 'onAvailable', 'openReleasePage', 'setEnabled'],
     // The right-click menu's story-atlas items: which speech is under a click, and the mark chosen.
-    editor: ['onMarkSpeech', 'onSpeechAt'],
+    // And Look up: which word is under a click, and the word chosen.
+    editor: ['onLookUp', 'onMarkSpeech', 'onSpeechAt', 'onWordAt'],
+    // The dictionary's download, which takes no address from the page, and its Cancel.
+    definitions: ['cancel', 'download'],
     runtime: [
       ['arch', 'string'],
       ['electron', 'string'],
@@ -71,6 +75,7 @@ test('opens the editor with the sample on a first run', async ({ desktop }) => {
     ],
     keys: [
       'backToEditor',
+      'definitions',
       'editor',
       'files',
       'menu',
