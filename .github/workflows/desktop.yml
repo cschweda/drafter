@@ -506,6 +506,9 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: [linux, windows]
     runs-on: ubuntu-24.04
+    # The `release` environment needs the maintainer's approval and runs only for a v* tag
+    # (red/blue audit of 14 December 2026, D2): a pushed tag alone no longer publishes.
+    environment: release
     permissions:
       contents: write
     steps:

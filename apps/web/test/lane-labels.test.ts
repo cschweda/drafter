@@ -155,3 +155,18 @@ describe('laneMarks', () => {
     expect(laneMarks(lanesOf([scene(1, 0, 8, [])], 'pages'), 0)).toEqual([]);
   });
 });
+
+// Red/blue audit of 14 December 2026, B1: a block named every thread of its scene, and a scene of
+// thousands of threads has a block for each.
+describe('a scene in very many threads', () => {
+  test('names twelve and counts the rest', () => {
+    const threads = Array.from({ length: 40 }, (_, i) => `t${i}`);
+    const unit = scene(1, 0, 8, threads);
+    const lanes = lanesOf([unit], 'pages');
+    const name = blockName(unit, lanes, 'scene');
+    expect(name).toContain('threads t0, t1,');
+    expect(name).toContain('t11, and 28 more');
+    expect(name).not.toContain('t12');
+    expect(name.length).toBeLessThan(200);
+  });
+});

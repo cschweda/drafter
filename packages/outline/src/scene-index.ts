@@ -79,6 +79,9 @@ export function sceneNotes(
     fields[head.key] ??= { body: note.body, span: { ...region.span } };
     if (head.key !== 'thread') continue;
     for (const part of note.body.split(',')) {
+      // Drafter writes 12 at most; a file may hold more, and every view lists them by scene, so
+      // 8,000 in one note cost their square (red/blue audit of 14 December 2026, B1).
+      if (threads.length >= MAX_THREADS_READ) break;
       const label = part.trim();
       if (label === '' || seen.has(normalizeLabel(label))) continue;
       seen.add(normalizeLabel(label));
@@ -87,6 +90,9 @@ export function sceneNotes(
   }
   return { fields, threads, marks };
 }
+
+/** The most threads read from one scene's notes: four times what Drafter itself writes. */
+export const MAX_THREADS_READ = 48;
 
 /** The speakers' names by the cue's name in capitals: as first typed in the unit. */
 type Names = Map<string, string>;

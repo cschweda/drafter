@@ -19,13 +19,22 @@ export type DefinitionsReply =
   | { type: 'suggestions'; seq: number; suggestions: Suggestion[] }
   /** The dictionary isn't downloaded (or what is stored isn't the expected file). */
   | { type: 'missing'; seq: number }
+  /** The dictionary is fine; this one word couldn't be looked up. */
+  | { type: 'word-failed'; seq: number }
   | { type: 'failed'; seq: number; message: string };
+
+/** The longest text `lookupWord` reads: a word is 64 characters at most, with room for what is trimmed. */
+export const MAX_LOOKUP_TEXT = 200;
 
 /**
  * A word or phrase worth looking up: letters, with spaces, hyphens, and apostrophes inside, and
  * at most six words (the dictionary's phrases are shorter; a sentence is no lookup).
  */
 export function lookupWord(text: string): string | null {
+  // Before any pattern runs: trimming what isn't a letter from the end of "a", 120,000 figures,
+  // "a" took the square of its length, three seconds on the page (red/blue audit of 14 December
+  // 2026, C1). Nothing this long is a word or a phrase of six.
+  if (text.length > MAX_LOOKUP_TEXT) return null;
   const word = text
     .trim()
     .replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '')
@@ -72,7 +81,15 @@ export function createDefinitionsWorker(load: () => Promise<Uint8Array | null>) 
         if (!dictionary) return { type: 'missing', seq };
         if (request.type === 'lookup') {
           const word = lookupWord(request.word);
-          return { type: 'result', seq, result: word ? dictionary.lookup(word) : null };
+          if (!word) return { type: 'result', seq, result: null };
+          // A throw here is this word's, not the file's: w1913 0.2.0 reads "constructor" (a real
+          // headword) off Object's prototype and throws, and the pane then told the writer to
+          // remove and download a dictionary that was fine (red/blue audit of 14 December 2026, C2).
+          try {
+            return { type: 'result', seq, result: dictionary.lookup(word) };
+          } catch {
+            return { type: 'word-failed', seq };
+          }
         }
         return {
           type: 'suggestions',

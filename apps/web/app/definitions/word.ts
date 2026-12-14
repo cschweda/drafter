@@ -1,5 +1,5 @@
 import type { EditorState } from '@codemirror/state';
-import { lookupWord } from '../workers/definitions-compute';
+import { lookupWord, MAX_LOOKUP_TEXT } from '../workers/definitions-compute';
 
 // The word Look up means (definitions design §7.5): the selection, when it is a word or a short
 // phrase ("bill of fare"); else the word at (or just before) `at`, the cursor or a right-click.
@@ -20,6 +20,8 @@ export function wordToLookUp(state: EditorState, at = state.selection.main.head)
   for (let before = joined(state, start - 1); before; before = joined(state, start - 1))
     start = before.from;
   for (let after = joined(state, end); after; after = joined(state, end)) end = after.to;
+  // A "word" of thousands of characters is no word: refused before it is read out of the text.
+  if (end - start > MAX_LOOKUP_TEXT) return null;
   // A possessive is looked up as its noun: "Mara's" is "Mara".
   return lookupWord(state.sliceDoc(start, end).replace(POSSESSIVE, ''));
 }

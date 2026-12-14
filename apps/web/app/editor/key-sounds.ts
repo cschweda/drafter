@@ -243,6 +243,18 @@ export function clipFor(event: KeyboardEvent): KeyClip | null {
   return 'key';
 }
 
+let shared: { sounds: KeySounds; keyboard: KeyboardSounds } | null = null;
+/**
+ * The app's one pair of sound makers. Every document opened builds its editor's extensions anew,
+ * and a pair made for each left an AudioContext running for every script opened with sounds on,
+ * none ever closed: thirty opened, thirty running (red/blue audit of 14 December 2026, A2). One
+ * pair serves them all, so there are two contexts at most, one for each sound.
+ */
+export function sharedSounds(): { sounds: KeySounds; keyboard: KeyboardSounds } {
+  shared ??= { sounds: createKeySounds(), keyboard: createKeyboardSounds() };
+  return shared;
+}
+
 /**
  * The Source pane's typewriter sounds, while `sound()` names one (Settings → Typewriter sounds,
  * off by default, and Typewriter sound): Manual's clack for each key that types and its bell for
@@ -251,8 +263,8 @@ export function clipFor(event: KeyboardEvent): KeyClip | null {
  */
 export function keySounds(
   sound: () => KeySound | null,
-  sounds: KeySounds = createKeySounds(),
-  keyboard: KeyboardSounds = createKeyboardSounds(),
+  sounds: KeySounds = sharedSounds().sounds,
+  keyboard: KeyboardSounds = sharedSounds().keyboard,
 ): Extension {
   /** The keys now down that sounded, each with the recording its release answers. */
   const down = new Map<string, KeyClip>();

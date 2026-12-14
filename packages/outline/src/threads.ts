@@ -106,13 +106,35 @@ export function setSceneThreads(doc: Doc, scene: Scene, labels: readonly string[
  * cost the size of the script once, not once each. The scene starts at its heading.
  */
 function inScene(doc: Doc, scene: Scene, labels: readonly string[]): TextChange[] {
-  const text = doc.source.slice(scene.span.from, scene.span.to);
-  const local: Scene = { ...scene, block: 0, span: { from: 0, to: text.length } };
+  // With what follows the scene, so that the checks see it: on the scene's text alone, a note on
+  // the scene's last line went with the blank line above it, and the next scene's heading, no
+  // longer after a blank line, became action (red/blue audit of 14 December 2026, B2).
+  const text = doc.source.slice(scene.span.from, contextEnd(doc.source, scene.span.to));
+  const length = scene.span.to - scene.span.from;
+  const local: Scene = { ...scene, block: 0, span: { from: 0, to: length } };
   return setSceneThreadNotes(parse(text), local, labels.join(', ')).map((c) => ({
     from: c.from + scene.span.from,
     to: c.to + scene.span.from,
     insert: c.insert,
   }));
+}
+
+/** How much of what follows a scene its own edit is checked against. */
+const CONTEXT = 2000;
+
+/**
+ * Where the text a scene's edit is checked against ends: past the scene, through the next block
+ * and the blank line after it (the next heading, when there is one), within `CONTEXT`.
+ */
+function contextEnd(source: string, to: number): number {
+  const limit = Math.min(source.length, to + CONTEXT);
+  let at = to;
+  // Past any blank lines, then through the first block that follows.
+  while (at < limit && (source[at] === '\n' || source[at] === '\r')) at++;
+  const gap = source.slice(at, limit).search(/\r?\n[ \t]*\r?\n/);
+  if (gap < 0) return limit;
+  const after = source.slice(at + gap, limit).match(/^(\r?\n[ \t]*)+\r?\n/);
+  return Math.min(limit, at + gap + (after ? after[0].length : 0));
 }
 
 /** The labels once each by `normalizeLabel`, as first typed; no checking of the labels. */

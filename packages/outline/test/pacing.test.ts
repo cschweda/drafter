@@ -200,3 +200,15 @@ describe('topSections', () => {
     ]);
   });
 });
+
+// Red/blue audit of 14 December 2026, B10: the depths were spread into Math.min.
+describe('topSections on a script of very many act headings', () => {
+  test('answers, where a spread overflowed the call stack', () => {
+    const sections = Array.from({ length: 200_000 }, (_, i) => ({
+      depth: 2,
+      title: `Act ${i + 1}`,
+    }));
+    const index = { sections } as unknown as Parameters<typeof topSections>[0];
+    expect(topSections(index)).toHaveLength(200_000);
+  });
+});

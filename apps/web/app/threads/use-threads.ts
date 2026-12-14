@@ -68,6 +68,28 @@ function create(): ThreadsSession {
     const isNovel = () => editor.kind.value === 'markdown' && editor.novel.value === true;
     const isScript = () => editor.kind.value !== 'markdown';
 
+    /**
+     * The threads, kept as the list they were when nothing about them changed: a new list on each
+     * pause in typing redrew every row's chips (red/blue audit of 14 December 2026, B4).
+     */
+    function setInfo(next: ThreadInfo[]) {
+      const now = info.value;
+      const same =
+        now.length === next.length &&
+        now.every((t, i) => {
+          const n = next[i] as ThreadInfo;
+          return (
+            t.key === n.key &&
+            t.label === n.label &&
+            t.name === n.name &&
+            t.color === n.color &&
+            t.chosen === n.chosen &&
+            t.units === n.units
+          );
+        });
+      if (!same) info.value = next;
+    }
+
     function compute() {
       if (isNovel()) {
         noun.value = 'passage';
@@ -89,13 +111,13 @@ function create(): ThreadsSession {
             else if (!unit.inherited) seen.units++;
           }
         }
-        info.value = describeThreads(found, readThreadMetaMap(facts.threads));
+        setInfo(describeThreads(found, readThreadMetaMap(facts.threads)));
       } else if (isScript()) {
         noun.value = 'scene';
         const index = outline.index.value;
         const made = scriptUnits(index, linesPerPage(layout.value));
         lanes.value = lanesOf(made.units, made.unit);
-        info.value = threadInfo(editor.doc.value, index);
+        setInfo(threadInfo(editor.doc.value, index));
       } else {
         noun.value = 'scene';
         lanes.value = null;

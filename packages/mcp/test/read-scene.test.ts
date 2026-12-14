@@ -74,14 +74,18 @@ describe('read_scene', () => {
     expect((await read({ script: EP101, scene: 'pruitt farm continuous' })).scenes[0]?.n).toBe(3);
   });
 
-  it('a scene lists its threads, with names', async () => {
+  it('a scene lists its threads, with names, only when notes are asked for', async () => {
     const dir = tempFolder();
     put(
       join(dir, 'Lib', 'threads.fountain'),
       'INT. FARM - DAY\n\n[[Thread: A, B]]\nHay.\n\n/* drafter\n{"v":1,"threads":{"a":{"name":"The heist"}}}\n*/\n',
     );
     open = await connect({ folders: [join(dir, 'Lib')] });
-    const got = await read({ script: 'Lib/threads.fountain', scene: '1' });
+    // Threads are notes: none without `include: ["notes"]` (red/blue audit of 14 December 2026, E1).
+    const quiet = await read({ script: 'Lib/threads.fountain', scene: '1' });
+    expect((quiet.scenes[0] as { threads?: unknown }).threads).toEqual([]);
+    expect(JSON.stringify(quiet)).not.toContain('The heist');
+    const got = await read({ script: 'Lib/threads.fountain', scene: '1', include: ['notes'] });
     expect((got.scenes[0] as { threads?: unknown }).threads).toEqual([
       { label: 'A', name: 'The heist' },
       { label: 'B', name: null },

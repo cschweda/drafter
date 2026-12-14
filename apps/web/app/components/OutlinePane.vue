@@ -559,7 +559,7 @@ const nameOfRow = (row: Row) =>
                hidden from screen readers so they read it once. Its synopsis and speakers are its
                description. -->
           <span class="sr-only">{{ nameOfRow(row) }}<ThreadChips
-              v-if="row.item.kind === 'scene'"
+              v-if="row.item.kind === 'scene' && row.item.threads.length > 0"
               :labels="row.item.threads"
               speak
           /></span>
@@ -583,7 +583,7 @@ const nameOfRow = (row: Row) =>
                   aria-hidden="true"
                 />{{ colorName(row.item.color.value) }}
               </span>
-              <ThreadChips :labels="row.item.threads" />
+              <ThreadChips v-if="row.item.threads.length > 0" :labels="row.item.threads" />
               <span v-if="sceneLength(row)" class="length">{{ sceneLength(row) }}</span>
             </template>
             <template v-else>

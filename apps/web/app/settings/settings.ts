@@ -157,8 +157,15 @@ export const DEFAULT_SETTINGS: Settings = {
 /** The text sizes the dialog offers, as multiples of the normal size. */
 export const TEXT_SIZES: readonly number[] = [0.9, 1, 1.15, 1.3, 1.5];
 
-function isKey(key: string): key is keyof Settings {
-  return Object.hasOwn(DEFAULT_SETTINGS, key);
+/**
+ * Whether `key` names a setting. A stored row's key may be anything IndexedDB can hold, and
+ * `Object.hasOwn` reads a one-item list as its item: a row keyed `['pageColor']` passed, matched no
+ * setting's own check, was held to "a boolean", sorted after the real row, and so set any setting
+ * to true or false on every load, whatever Settings then saved (red/blue audit of 14 December
+ * 2026, A1). A key is a string.
+ */
+function isKey(key: unknown): key is keyof Settings {
+  return typeof key === 'string' && Object.hasOwn(DEFAULT_SETTINGS, key);
 }
 
 /** Whether `value` is one `key` can hold: a stored row from an older or damaged table may not be. */

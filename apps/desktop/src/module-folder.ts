@@ -114,10 +114,13 @@ function isOrigin(value: string): boolean {
  * A character that can't be seen, or that turns the text round: a control character (a line break
  * among them), a zero-width space, a soft hyphen, a word joiner, a direction mark or override. A
  * name and a description need none, and each is a way to forge what the writer reads. The joiners
- * some scripts and emoji are written with (U+200C, U+200D) are not among them.
+ * some scripts and emoji are written with (U+200C, U+200D) are not among them. Every format
+ * character (\p{Cf}) is one, not a list of them: a list missed the tag characters, the Mongolian
+ * vowel separator, and others, each of which hid "Drafter" (red/blue audit of 14 December 2026,
+ * C3). So are private-use and unassigned code points, and the blank Braille pattern.
  */
 const UNSEEN =
-  /[\p{Cc}\u00ad\u061c\u115f\u1160\u200b\u200e\u200f\u2028\u2029\u202a-\u202e\u2060-\u2064\u2066-\u2069\u3164\ufeff\uffa0]/u;
+  /[\p{Cc}\p{Co}\p{Cn}\u115f\u1160\u2028\u2029\u2800\u3164\uffa0]|(?![\u200c\u200d])\p{Cf}/u;
 /** A space that isn't the plain one: narrower, wider, or unbreaking, and so easy to miss or to forge with. */
 const ODD_SPACE = /[\u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]/u;
 /**
@@ -167,7 +170,7 @@ const READ_AS: Readonly<Record<string, string>> = {
 const wordsOf = (name: string): string[] =>
   name
     .normalize('NFKD')
-    .replace(/\p{M}/gu, '')
+    .replace(/[\p{M}\p{Cf}]/gu, '')
     .replace(JOINER, '')
     .replace(/(\p{Ll})(\p{Lu})/gu, '$1 $2')
     .toLowerCase()

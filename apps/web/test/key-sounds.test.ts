@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { EditorState } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import {
   clipFor,
   createKeyboardSounds,
@@ -10,6 +10,7 @@ import {
   type KeySounds,
   keySounds,
   samplesOf,
+  sharedSounds,
   soundFor,
 } from '../app/editor/key-sounds';
 import { CLIPS, RATE } from '../app/editor/sounds/buckling-spring';
@@ -335,5 +336,26 @@ describe('the Electric sound', () => {
     sounds.down('key');
     expect(loads).toBe(2);
     sounds.close();
+  });
+});
+
+// Red/blue audit of 14 December 2026, A2: each document opened made its own sound makers, and so
+// its own AudioContext, none ever closed.
+describe('one pair of sound makers for every document', () => {
+  test('two editors made without their own share the app’s pair', () => {
+    expect(sharedSounds()).toBe(sharedSounds());
+    const clacks = vi.spyOn(sharedSounds().sounds, 'key').mockImplementation(() => {});
+    for (let i = 0; i < 2; i++) {
+      const parent = document.createElement('div');
+      document.body.append(parent);
+      const view = new EditorView({
+        state: EditorState.create({ doc: '', extensions: [keySounds(() => 'manual')] }),
+        parent,
+      });
+      view.contentDOM.dispatchEvent(press('a'));
+      view.destroy();
+    }
+    expect(clacks).toHaveBeenCalledTimes(2);
+    clacks.mockRestore();
   });
 });
