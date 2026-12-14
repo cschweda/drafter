@@ -45,6 +45,15 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   // An entry made before its release takes the next release's version, and the release sets its
   // date (a test lets an entry newer than the CHANGELOG's newest release wait for its section).
   {
+    id: 'v0.29.0-paper-whites',
+    date: '2026-12-14',
+    version: '0.29.0',
+    kind: 'New',
+    title: 'More whites for the page, and paper for Markdown',
+    text: 'Page colour in Settings has three more whites: Bright white, Soft white, and Cream. Preview paper, beside it, draws a Markdown document’s preview on a sheet in one of them, or on none, as before.',
+    link: { href: '/docs/#finding-your-way', label: 'Page colour and Preview paper' },
+  },
+  {
     id: 'v0.29.0-electric-sound',
     date: '2026-12-14',
     version: '0.29.0',

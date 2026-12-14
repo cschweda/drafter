@@ -1,4 +1,4 @@
-import { SITE_DESCRIPTION, SITE_URL } from './site';
+import { SITE_DESCRIPTION, SITE_PUBLISHED, SITE_URL } from './site';
 
 // What drafter.dev tells search engines and AI assistants about itself, as Schema.org JSON-LD in
 // every page's head (nuxt.config.ts): the site, the app (free, MIT, on the web, Windows, and
@@ -26,6 +26,7 @@ export function siteJsonLd(version: string, modified?: string): string {
         description: SITE_DESCRIPTION,
         inLanguage: 'en',
         publisher: { '@id': `${SITE_URL}/#author` },
+        datePublished: SITE_PUBLISHED,
         ...(modified && { dateModified: modified }),
       },
       {
@@ -37,6 +38,7 @@ export function siteJsonLd(version: string, modified?: string): string {
         applicationCategory: 'Screenwriting software',
         operatingSystem: 'Web browser, Windows, Linux',
         ...(version && { softwareVersion: version }),
+        datePublished: SITE_PUBLISHED,
         ...(modified && { dateModified: modified }),
         isAccessibleForFree: true,
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },

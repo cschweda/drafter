@@ -138,7 +138,10 @@ const about: Record<string, string> = {
       with a list of its sections beside it: General, Writing, Script, Spelling, Files, Modules,
       and About. Choose a section to jump to it; nothing is hidden, so you can also just scroll, or
       Tab through every setting. <strong>Page colour</strong> there chooses paper pages (the
-      default) or a dark page for writing at night; printing and every export stay on white paper.
+      default), a brighter, softer, or creamier white, or a dark page for writing at night;
+      <strong>Preview paper</strong> draws a Markdown document’s preview on a sheet in one of those
+      whites, or on none (the default, which follows the theme). Both are for the screen alone:
+      printing and every export stay on white paper.
       Drafter opens dark. Pick light with the theme button, or turn on
       <strong>Match system appearance</strong> to follow your computer; Drafter keeps your choice.
     </p>

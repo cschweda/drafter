@@ -8,8 +8,10 @@ describe("drafter.dev's title and description", () => {
     expect(SITE_TITLE.length).toBeLessThanOrEqual(60);
   });
 
-  it('keep the description to 160 characters', () => {
-    expect(SITE_DESCRIPTION.length).toBeLessThanOrEqual(160);
+  // A search result cuts a description near 920px, about 145 characters of this text.
+  it('keep the description to 145 characters, with free and no account first', () => {
+    expect(SITE_DESCRIPTION.length).toBeLessThanOrEqual(145);
+    expect(SITE_DESCRIPTION).toMatch(/^Free, no account\./);
   });
 
   it('still say Fountain first, and name novels', () => {

@@ -78,6 +78,11 @@ export interface Settings {
    * print, the PDF, or an export.
    */
   pageColor: PageColor;
+  /**
+   * A Markdown document's preview on a sheet of paper, in one of Page colour's whites, or on none:
+   * the theme's own page, the default (decided 2026-12-14). On screen only, as Page colour is.
+   */
+  previewPaper: PreviewPaper;
   /** How the script is typed: Fountain's marks, by default, or Classic Mode's Enter and Tab (Classic Mode design §3.1). One for the app, never in the file. */
   writingMode: WritingMode;
   /** Classic Mode's first-run hint has been dismissed (Classic Mode design §9.3). */
@@ -99,9 +104,13 @@ export type KeySound = 'electric' | 'manual';
 /** The typewriter sounds, as Settings lists them. */
 export const KEY_SOUNDS: readonly KeySound[] = ['electric', 'manual'];
 
-export type PageColor = 'paper' | 'dark';
-/** The page colours, as Settings lists them. */
-export const PAGE_COLORS: readonly PageColor[] = ['paper', 'dark'];
+export type PageColor = 'paper' | 'bright' | 'soft' | 'cream' | 'dark';
+/** The page colours, as Settings lists them: paper and three more whites, then the dark page. */
+export const PAGE_COLORS: readonly PageColor[] = ['paper', 'bright', 'soft', 'cream', 'dark'];
+
+export type PreviewPaper = 'none' | 'paper' | 'bright' | 'soft' | 'cream';
+/** What a Markdown document's preview is drawn on: the theme's own page, or a sheet in one of the whites. */
+export const PREVIEW_PAPERS: readonly PreviewPaper[] = ['none', 'paper', 'bright', 'soft', 'cream'];
 
 export type CardSize = 'small' | 'medium' | 'large';
 /** The card sizes, smallest first. */
@@ -140,6 +149,7 @@ export const DEFAULT_SETTINGS: Settings = {
   diffLayout: 'unified',
   gridAsList: false,
   pageColor: 'paper',
+  previewPaper: 'none',
   writingMode: 'fountain',
   classicHintSeen: false,
 };
@@ -164,6 +174,7 @@ function isValid(key: keyof Settings, value: unknown): boolean {
   if (key === 'diffColors') return (DIFF_COLORS as readonly unknown[]).includes(value);
   if (key === 'compareView') return (COMPARE_VIEWS as readonly unknown[]).includes(value);
   if (key === 'pageColor') return (PAGE_COLORS as readonly unknown[]).includes(value);
+  if (key === 'previewPaper') return (PREVIEW_PAPERS as readonly unknown[]).includes(value);
   if (key === 'writingMode') return (WRITING_MODES as readonly unknown[]).includes(value);
   if (key === 'diffLayout') return (DIFF_LAYOUTS as readonly unknown[]).includes(value);
   if (key === 'spellLanguage') return (SPELL_LANGUAGES as readonly unknown[]).includes(value);

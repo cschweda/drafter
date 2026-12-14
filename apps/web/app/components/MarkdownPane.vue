@@ -7,6 +7,7 @@ import { renderMarkdown } from '~/markdown/render';
 import { useMarkdown } from '~/markdown/use-markdown';
 import { passageTree } from '~/novel/focus';
 import { usePassageFocus } from '~/novel/use-focus';
+import { useSettings } from '~/settings/settings';
 
 // The Preview (Plan 4 Task 6): the Markdown document as headings, paragraphs, emphasis, lists,
 // quotes, and code, in one column, with its footnotes listed at the end. It is built as DOM from the parsed tree by `renderMarkdown`,
@@ -15,6 +16,9 @@ const { tree, updating, problem } = useMarkdown();
 const content = ref<HTMLElement>();
 const article = ref<HTMLElement>();
 const { view } = useEditor();
+// Settings → Preview paper: the preview on a sheet in one of Page colour's whites, or on none.
+const { settings } = useSettings();
+const onPaper = computed(() => settings.value.previewPaper !== 'none');
 // A novel focused on one chapter or section previews only that passage (Novel plan, Task 7).
 const focus = usePassageFocus();
 const shownTree = computed(() => {
@@ -69,8 +73,15 @@ watch([tree, () => focus.passage.value?.id ?? null, () => focus.node.value?.kind
 </script>
 
 <template>
-  <article ref="article" class="preview" tabindex="0" aria-label="Preview">
-    <div class="sheet">
+  <article
+    ref="article"
+    class="preview"
+    tabindex="0"
+    aria-label="Preview"
+    :data-paper="settings.previewPaper"
+  >
+    <!-- On paper, the sheet is a light page whatever the theme: it takes the light theme's colours. -->
+    <div class="sheet" :class="{ light: onPaper, 'on-paper': onPaper }">
       <p v-if="trouble" class="nothing" role="status">{{ trouble }}</p>
       <p v-else-if="empty" class="nothing">Nothing to preview yet.</p>
       <p v-else-if="preparing" class="nothing" role="status">Preparing the preview…</p>
@@ -90,6 +101,30 @@ watch([tree, () => focus.passage.value?.id ?? null, () => focus.node.value?.kind
 .preview:focus-visible {
   outline: 2px solid var(--accent-text);
   outline-offset: -2px;
+}
+/* Settings → Preview paper: the sheet in one of Page colour's whites. The shade, the edge, and the
+   shadow are worked out here, in the theme, and the sheet (which takes the light theme's colours
+   for its text) inherits them. */
+.preview[data-paper="paper"] {
+  --preview-paper: var(--paper);
+}
+.preview[data-paper="bright"] {
+  --preview-paper: var(--paper-bright);
+}
+.preview[data-paper="soft"] {
+  --preview-paper: var(--paper-soft);
+}
+.preview[data-paper="cream"] {
+  --preview-paper: var(--paper-cream);
+}
+.preview {
+  --preview-edge: var(--sheet-edge);
+  --preview-shadow: var(--sheet-shadow);
+}
+.sheet.on-paper {
+  background: var(--preview-paper);
+  border: 1px solid var(--preview-edge);
+  box-shadow: var(--preview-shadow);
 }
 /* One flowing column at page width: the six inches of text on a letter page. */
 .sheet {

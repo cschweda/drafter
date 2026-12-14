@@ -50,6 +50,7 @@ describe('settings', () => {
       diffLayout: 'unified',
       gridAsList: false,
       pageColor: 'paper',
+      previewPaper: 'none',
       writingMode: 'fountain',
       classicHintSeen: false,
     });
@@ -136,7 +137,7 @@ describe('settings', () => {
       lineNumbers: true,
     });
     expect(store.settings.value.pageColor).toBe('paper');
-    expect(PAGE_COLORS).toEqual(['paper', 'dark']);
+    expect(PAGE_COLORS).toEqual(['paper', 'bright', 'soft', 'cream', 'dark']);
   });
 
   test('the structure strip is off by default, and a stored true is kept', async () => {

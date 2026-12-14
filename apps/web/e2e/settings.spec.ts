@@ -96,10 +96,26 @@ test.describe('the dialog', () => {
     // Page colour (fresh-look design §4): paper by default, in both themes; on screen only.
     const pageColor = dialog(page).getByLabel('Page colour');
     await expect(pageColor).toHaveValue('paper');
-    await expect(pageColor.locator('option')).toHaveText(['Paper', 'Dark']);
+    await expect(pageColor.locator('option')).toHaveText([
+      'Paper',
+      'Bright white',
+      'Soft white',
+      'Cream',
+      'Dark',
+    ]);
     await expect(pageColor).toHaveAccessibleDescription(
-      'The pages drawn beside your writing: paper, or a dark page for writing at night. Printing, the PDF, and every export are always on white paper.',
+      'The pages drawn beside your writing: paper, a brighter, softer, or creamier white, or a dark page for writing at night. Printing, the PDF, and every export are always on white paper.',
     );
+    // Preview paper (2026-12-14): a Markdown document's preview on a sheet, or on none, the default.
+    const previewPaper = dialog(page).getByLabel('Preview paper');
+    await expect(previewPaper).toHaveValue('none');
+    await expect(previewPaper.locator('option')).toHaveText([
+      'No paper',
+      'Paper',
+      'Bright white',
+      'Soft white',
+      'Cream',
+    ]);
     const paper = dialog(page).getByLabel('Paper for Markdown PDFs');
     await expect(paper).toHaveValue('letter');
     await expect(paper.locator('option')).toHaveText(['US Letter', 'A4']);
@@ -193,6 +209,7 @@ test.describe('the dialog', () => {
     for (const label of [
       'Text size',
       'Page colour',
+      'Preview paper',
       'Colors for changes',
       'Spelling language',
       'Paper for Markdown PDFs',
@@ -202,6 +219,7 @@ test.describe('the dialog', () => {
     const where: Array<[string, string]> = [
       ['General', 'Text size'],
       ['General', 'Page colour'],
+      ['General', 'Preview paper'],
       ['General', 'Match system appearance'],
       ['Writing', 'Typewriter scrolling'],
       ['Writing', 'Element bar'],
