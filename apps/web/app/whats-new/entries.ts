@@ -59,7 +59,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
     version: '0.29.0',
     kind: 'New',
     title: 'An electric typewriter’s sound, and a button for it',
-    text: 'Typewriter sounds can now play Electric, a recording of an IBM buckling-spring keyboard, as well as Manual, with its bell: choose in Settings. A new speaker button over the Source turns the sounds on and off, and they stay off unless you turn them on.',
+    text: 'Typewriter sounds can now play Electric, a recording of an IBM buckling-spring keyboard, as well as Manual, with its bell: choose in Settings. A new speaker button in the bar along the bottom turns the sounds on and off, and they stay off unless you turn them on.',
     link: { href: '/docs/#finding-your-way', label: 'Typewriter sounds' },
   },
   {

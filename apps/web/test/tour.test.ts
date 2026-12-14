@@ -13,7 +13,7 @@ import {
 } from '../app/tour/tour.config';
 
 describe('the tour’s steps', () => {
-  test('are the design’s eleven, in order, on the targets the app marks', () => {
+  test('are the design’s eleven, Typewriter sounds, and Help, in order, on the targets the app marks', () => {
     const targets = buildSteps(true).map((s) => s.target);
     expect(targets).toEqual(
       [
@@ -25,19 +25,21 @@ describe('the tour’s steps', () => {
         'menu',
         'save',
         'status',
+        'sounds',
         'export',
         'focus',
         'palette',
+        'help',
       ].map((name) => `[data-tour="${name}"]`),
     );
   });
 
   // Fresh-look Task 9: a toolbar button the phone's top bar folded into More actions isn't on
   // screen, so its step points at More actions instead, where it went; no step is dropped.
-  test('point at More actions for a toolbar button that is folded, and keep eleven steps', () => {
+  test('point at More actions for a toolbar button that is folded, and drop no step', () => {
     const steps = buildSteps(false, false, new Set(['save', 'export', 'focus']));
-    expect(steps).toHaveLength(11);
-    expect(new Set(steps.map((s) => s.id)).size).toBe(11);
+    expect(steps).toHaveLength(12);
+    expect(new Set(steps.map((s) => s.id)).size).toBe(12);
     const at = (id: string) => steps.find((s) => s.id === id)?.target;
     for (const id of ['save', 'export', 'focus']) expect(at(id)).toBe('[data-tour="toolbar-more"]');
     expect(at('palette')).toBe('[data-tour="palette"]');
@@ -51,12 +53,32 @@ describe('the tour’s steps', () => {
   test('have their own ids, a title, and text that fits the card', () => {
     for (const wide of [true, false]) {
       const steps = buildSteps(wide);
-      expect(new Set(steps.map((s) => s.id)).size).toBe(11);
+      expect(new Set(steps.map((s) => s.id)).size).toBe(13);
       for (const step of steps) {
         expect(step.title.length).toBeGreaterThan(0);
         // The card's body is a fixed height; about six lines of text.
         expect(step.content.length).toBeLessThan(260);
       }
+    }
+  });
+
+  test('point at the speaker button, say sounds are off until turned on, and only with a status bar', () => {
+    const sounds = buildSteps(true).find((s) => s.id === 'sounds');
+    expect(sounds?.target).toBe('[data-tour="sounds"]');
+    expect(sounds?.content).toMatch(/^Off until you turn them on\./);
+    expect(sounds?.content).toMatch(/Settings/);
+    // No status bar, no button: the step isn't there, and the rest are.
+    const without = buildSteps(false, false);
+    expect(without.some((s) => s.id === 'sounds')).toBe(false);
+    expect(without).toHaveLength(12);
+  });
+
+  test('end on Help, which is on every screen, and say the tour is there again', () => {
+    for (const bar of [true, false]) {
+      const last = buildSteps(bar, bar, new Set(['save', 'export', 'focus'])).at(-1);
+      expect(last?.id).toBe('help');
+      expect(last?.target).toBe('[data-tour="help"]');
+      expect(last?.content).toMatch(/this tour again/);
     }
   });
 
@@ -105,7 +127,7 @@ describe('the tour’s steps', () => {
       expect(bar?.content).not.toMatch(/saved/i);
     }
     const narrow = buildSteps(false, false);
-    expect(narrow).toHaveLength(11);
+    expect(narrow).toHaveLength(12);
     const title = narrow.find((s) => s.id === 'status');
     expect(title?.target).toBe('[data-tour="title"]');
     expect(title?.content).toMatch(/red dot/);
@@ -129,6 +151,8 @@ describe('the tour’s steps', () => {
       'source',
       null,
       'problems',
+      null,
+      null,
       null,
       null,
       null,

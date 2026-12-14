@@ -1,5 +1,5 @@
 // The guided tour (Phase 1 design §4.4): the welcome's words, the "Fountain in 30 seconds" card, and
-// the eleven steps. The steps point at the `data-tour` attributes on the toolbar, the status bar, the
+// the steps (thirteen; twelve where there is no status bar). The steps point at the `data-tour` attributes on the toolbar, the status bar, the
 // app menu's mark, and each pane's panel (`AppPane.vue` sets a panel's to its tab's id).
 import type { IntroSlide, TourStep } from 'nuxt-guided-tour/types';
 
@@ -50,7 +50,8 @@ const target = (name: string) => `[data-tour="${name}"]`;
 const FOLDED_TARGET = target('toolbar-more');
 
 /**
- * The eleven steps. The template step points at the Drafter menu's mark on every screen (fresh-look
+ * The steps: thirteen with a status bar, twelve without one (a phone has no speaker button to point
+ * at, and no keys to hear). The template step points at the Drafter menu's mark on every screen (fresh-look
  * design §10): the template chip has left the top bar, and the menu's Template section chooses it.
  * `wide` is kept for the steps that will differ by screen. The status step points at the status bar
  * from 640px up and, below that (where there is none, Task 6), at the title, whose red dot says
@@ -67,7 +68,7 @@ export function buildSteps(
   const at = (name: string) => (folded.has(name) ? FOLDED_TARGET : target(name));
   const where = (name: string) =>
     folded.has(name) ? ' It is under More actions, at the right.' : '';
-  return [
+  const steps: TourStep[] = [
     {
       id: 'source-write',
       target: target('source'),
@@ -135,6 +136,18 @@ export function buildSteps(
           content:
             'A red dot by the title means changes that aren’t in a file yet: tap it to save. The pages, words, and running time are in Stats.',
         },
+    // The speaker button is in the status bar (AppStatusBar.vue), so the step is there only with one.
+    ...(statusBar
+      ? [
+          {
+            id: 'sounds',
+            target: target('sounds'),
+            title: 'Typewriter sounds',
+            content:
+              'Off until you turn them on. This speaker button does it: you’ll hear a typewriter’s keys as you type. Settings chooses the sound, Electric or Manual with its bell.',
+          },
+        ]
+      : []),
     {
       id: 'export',
       target: at('export'),
@@ -158,7 +171,16 @@ export function buildSteps(
       title: 'Go anywhere',
       content: 'Every command, and every scene by name: ⌘K or Ctrl+K.',
     },
+    // Last, where to look next. Help never folds (AppToolbar.vue), so it is on every screen.
+    {
+      id: 'help',
+      target: target('help'),
+      title: 'Help, any time',
+      content:
+        'The Fountain cheat sheet, the keyboard shortcuts, sample scripts to try, and this tour again.',
+    },
   ];
+  return steps;
 }
 
 /** The tab a step points at, when its target is a pane (`source`, `script`, `problems`). */
