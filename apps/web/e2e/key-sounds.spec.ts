@@ -1,7 +1,7 @@
 import { expect, type Page, test } from './fixtures';
 import { editor, openSettings, settingsDialog, showSource, start } from './modules';
 
-// Typewriter sounds: off until turned on, by the speaker button over the Source or in Settings,
+// Typewriter sounds: off until turned on, by the speaker button in the status bar or in Settings,
 // and in the sound Settings → Typewriter sound names. What a sound sounds like is no browser
 // test's to say; these check the switches, and that the Electric sound's recordings load and play
 // under the page's Content-Security-Policy with nothing fetched from anywhere else.

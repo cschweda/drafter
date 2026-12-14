@@ -580,8 +580,6 @@ const TOGGLES = [
   { key: 'lineNumbers', label: 'Line numbers', icon: 'i-lucide-list-ordered' },
   { key: 'typewriter', label: 'Typewriter scrolling', icon: 'i-lucide-text-cursor' },
   { key: 'scrollSync', label: 'Sync scrolling', icon: 'i-lucide-arrow-down-up' },
-  // Off by default; which sound is Settings → Typewriter sound (editor/key-sounds.ts).
-  { key: 'keySounds', label: 'Typewriter sounds', icon: 'i-lucide-volume-2' },
 ] as const;
 
 // The element bar shows while focus is anywhere in the editor's pane (the editor, the bar, the
