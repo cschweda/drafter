@@ -38,9 +38,12 @@ function plan(bar: boolean) {
     ['Screenplay or stage play', 'menu'],
     ['Save', 'save'],
     bar ? ['The status bar', 'status'] : ['Saved or not', 'title'],
+    // The speaker button is in the status bar, so its step is there only with one.
+    ...(bar ? ([['Typewriter sounds', 'sounds']] as const) : []),
     ['Export, and open almost anything', 'export'],
     ['Focus', 'focus'],
     ['Go anywhere', 'palette'],
+    ['Help, any time', 'help'],
   ] as const;
 }
 
@@ -48,6 +51,9 @@ function plan(bar: boolean) {
  * What a step lights: its target, or More actions when a full top bar below 1024px has folded the
  * target's button into it (Task 9; the title keeps a few letters, so a phone folds Focus).
  */
+/** How many steps this screen's tour has: thirteen with a status bar, twelve without. */
+const total = (page: Page) => plan(statusBar(page)).length;
+
 async function litTarget(page: Page, target: string) {
   if (!['save', 'export', 'focus'].includes(target)) return target;
   const button = page.locator(`header.toolbar [data-tour="${target}"]`);
@@ -108,7 +114,7 @@ test.describe('the welcome and the tour', () => {
 
     const steps = plan(statusBar(page));
     for (const [index, [title, target]] of steps.entries()) {
-      await expect(step(page)).toContainText(`${index + 1} / 11`);
+      await expect(step(page)).toContainText(`${index + 1} / ${total(page)}`);
       await expect(step(page).getByRole('heading', { name: title })).toBeVisible();
       // The step's target, and only it, is lit, and it is on the screen.
       await expect(lit(page)).toHaveCount(1);
@@ -128,9 +134,9 @@ test.describe('the welcome and the tour', () => {
     await startTour(page);
     await page.keyboard.press('ArrowRight');
     await page.keyboard.press('ArrowRight');
-    await expect(step(page)).toContainText('3 / 11');
+    await expect(step(page)).toContainText(`3 / ${total(page)}`);
     await page.keyboard.press('ArrowLeft');
-    await expect(step(page)).toContainText('2 / 11');
+    await expect(step(page)).toContainText(`2 / ${total(page)}`);
     await page.keyboard.press('Escape');
     await expect(step(page)).toBeHidden();
     await expect(lit(page)).toHaveCount(0);
@@ -184,10 +190,10 @@ test.describe('the welcome and the tour', () => {
     await skipWelcome(page);
     await takeTourFromHelp(page);
     await intro(page).getByRole('button', { name: 'Start Guided Tour' }).click();
-    for (let index = 1; index <= 11; index++) {
-      await expect(step(page)).toContainText(`${index} / 11`);
+    for (let index = 1; index <= total(page); index++) {
+      await expect(step(page)).toContainText(`${index} / ${total(page)}`);
       await step(page)
-        .getByRole('button', { name: index === 11 ? 'Finish' : 'Next' })
+        .getByRole('button', { name: index === total(page) ? 'Finish' : 'Next' })
         .click();
     }
     await expect(step(page)).toBeHidden();
@@ -204,10 +210,10 @@ test.describe('the welcome and the tour', () => {
     });
     await takeTourFromHelp(page);
     await intro(page).getByRole('button', { name: 'Start Guided Tour' }).click();
-    for (let index = 1; index <= 11; index++) {
-      await expect(step(page)).toContainText(`${index} / 11`);
+    for (let index = 1; index <= total(page); index++) {
+      await expect(step(page)).toContainText(`${index} / ${total(page)}`);
       await step(page)
-        .getByRole('button', { name: index === 11 ? 'Finish' : 'Next' })
+        .getByRole('button', { name: index === total(page) ? 'Finish' : 'Next' })
         .click();
     }
     await expect(helpButton(page)).toBeFocused({ timeout: 15_000 });
@@ -256,7 +262,7 @@ test.describe('the welcome and the tour', () => {
     await intro(page).getByRole('button', { name: 'Start Guided Tour' }).click();
     const steps = plan(statusBar(page));
     for (const [index, [title, target]] of steps.entries()) {
-      await expect(step(page)).toContainText(`${index + 1} / 11`);
+      await expect(step(page)).toContainText(`${index + 1} / ${total(page)}`);
       await expect(step(page).getByRole('heading', { name: title })).toBeVisible();
       await expect(lit(page)).toHaveAttribute('data-tour', await litTarget(page, target));
       await expect(lit(page)).toBeVisible();
@@ -319,7 +325,9 @@ test.describe('the welcome and the tour', () => {
     await expect(announcer(page)).toHaveAttribute('aria-live', 'polite');
     const steps = plan(statusBar(page));
     for (const [index, [title]] of steps.entries()) {
-      await expect(announcer(page)).toContainText(`Tour step ${index + 1} of 11: ${title}.`);
+      await expect(announcer(page)).toContainText(
+        `Tour step ${index + 1} of ${steps.length}: ${title}.`,
+      );
       if (index < steps.length - 1) await page.keyboard.press('ArrowRight');
     }
     await page.keyboard.press('Escape');
@@ -363,7 +371,9 @@ test.describe('the welcome and the tour', () => {
     await startTour(page);
     // A pane (its overflow is hidden: a second pulse, on the element) and a toolbar button.
     for (const index of [0, 6]) {
-      while ((await step(page).textContent())?.includes(`${index + 1} / 11`) === false) {
+      while (
+        (await step(page).textContent())?.includes(`${index + 1} / ${total(page)}`) === false
+      ) {
         await page.keyboard.press('ArrowRight');
       }
       await expect(lit(page)).toHaveCount(1);
@@ -469,7 +479,7 @@ test.describe('on a phone', () => {
         await expect(step(page)).toContainText('Template: Stage play');
       }
       await step(page)
-        .getByRole('button', { name: index === 10 ? 'Finish' : 'Next' })
+        .getByRole('button', { name: index === steps.length - 1 ? 'Finish' : 'Next' })
         .click();
     }
     await expect(step(page)).toBeHidden();
@@ -478,20 +488,20 @@ test.describe('on a phone', () => {
   });
 });
 
-test.describe('on a phone, eleven steps', () => {
-  // Fresh-look Task 9: the tour keeps its eleven steps on a phone, and each lights something that is
+test.describe('on a phone, twelve steps', () => {
+  // Fresh-look Task 9: the tour keeps every step but Typewriter sounds on a phone (no status bar, so no speaker button), and each lights something that is
   // on the screen, inside the window, at 320px too (a folded top-bar button's step lights More
   // actions, where it went; tour.config.ts).
   for (const width of [320, 390]) {
-    test(`the tour keeps eleven steps on a phone, each pointing at something on screen (${width}px)`, async ({
+    test(`the tour has twelve steps on a phone, each pointing at something on screen (${width}px)`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height: 700 });
       await visit(page);
       await welcome(page).getByRole('button', { name: 'Take the tour' }).click();
       await intro(page).getByRole('button', { name: 'Start Guided Tour' }).click();
-      for (let index = 0; index < 11; index++) {
-        await expect(step(page)).toContainText(`${index + 1} / 11`);
+      for (let index = 0; index < 12; index++) {
+        await expect(step(page)).toContainText(`${index + 1} / 12`);
         await expect(lit(page)).toHaveCount(1);
         await expect(lit(page)).toBeVisible();
         const box = await lit(page).boundingBox();
@@ -501,7 +511,7 @@ test.describe('on a phone, eleven steps', () => {
           width + 1,
         );
         await step(page)
-          .getByRole('button', { name: index === 10 ? 'Finish' : 'Next' })
+          .getByRole('button', { name: index === 11 ? 'Finish' : 'Next' })
           .click();
       }
       await expect(step(page)).toBeHidden();
@@ -520,7 +530,7 @@ test.describe('on a wide screen', () => {
     // Problems isn't showing to begin with (the editor and the Script are).
     await expect(page.getByRole('tab', { name: 'Problems', selected: true })).toHaveCount(0);
     for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight');
-    await expect(step(page)).toContainText('5 / 11');
+    await expect(step(page)).toContainText(`5 / ${total(page)}`);
     await expect(lit(page)).toHaveAttribute('data-tour', 'problems');
     await expect(lit(page)).toBeVisible();
     // It shows in the Inspector; the editor stays on the left.

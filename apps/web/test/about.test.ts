@@ -121,7 +121,7 @@ describe('About Drafter', () => {
 describe('who made Drafter', () => {
   test('credits the maker as the README does, with https links and nothing to track', () => {
     expect(`Made by ${MAKER.name} (${MAKER.handle.label}) · ${MAKER.site.label}`).toBe(
-      'Made by Christopher Schweda (cschweda) · metaincognita.com',
+      'Made by Christopher Schweda (cschweda) · Metaincognita Workshop',
     );
     expect(MAKER.handle.href).toBe('https://github.com/cschweda');
     expect(MAKER.site.href).toBe('https://metaincognita.com');

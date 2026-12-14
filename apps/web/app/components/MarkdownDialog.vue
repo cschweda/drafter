@@ -2,11 +2,20 @@
 import DDialog from '~/components/ui/DDialog.vue';
 import { markdownQuestion } from '~/editor/markdown-question';
 import { useEditor } from '~/editor/session';
+import { PREVIEW_PAPER_NAMES } from '~/settings/paper-names';
+import { PREVIEW_PAPERS, type PreviewPaper, useSettings } from '~/settings/settings';
 
 // Making a Fountain script a Markdown document asks first. Escape is Cancel. Focus starts on
 // Cancel, and goes back to what had it (the chip, or the editor after a palette command).
 const dialog = ref<InstanceType<typeof DDialog>>();
 let answered = false;
+
+// Preview paper, the same setting as in Settings: a choice here is kept at once, whatever the
+// answer, and is for every Markdown document (a file has nowhere to keep it).
+const { settings, set } = useSettings();
+function onPreviewPaper(event: Event) {
+  void set('previewPaper', (event.target as HTMLSelectElement).value as PreviewPaper);
+}
 
 watch(
   markdownQuestion,
@@ -55,6 +64,23 @@ function onClose() {
         the pages give way to a preview. Undo won’t reverse this. Choose Screenplay or Stage play
         in the template menu to switch back; the text is kept.
       </p>
+      <div class="paper">
+        <label for="markdown-preview-paper">Preview paper</label>
+        <select
+          id="markdown-preview-paper"
+          aria-describedby="markdown-preview-paper-why"
+          :value="settings.previewPaper"
+          @change="onPreviewPaper"
+        >
+          <option v-for="paper in PREVIEW_PAPERS" :key="paper" :value="paper">
+            {{ PREVIEW_PAPER_NAMES[paper] }}
+          </option>
+        </select>
+        <p id="markdown-preview-paper-why" class="paper-why">
+          Draw the preview on a sheet of paper, or on none. It’s for every Markdown document, and
+          Settings has it too.
+        </p>
+      </div>
       <div class="d-dialog-footer">
         <DButton autofocus @click="choose(false)">Cancel</DButton>
         <DButton variant="primary" danger @click="choose(true)">Make it Markdown</DButton>
@@ -66,5 +92,30 @@ function onClose() {
 <style scoped>
 p {
   margin: 0;
+}
+.paper {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 6px 12px;
+  margin-top: 14px;
+}
+.paper label {
+  font-weight: 600;
+}
+.paper select {
+  justify-self: start;
+  min-height: 30px;
+  padding: 0 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+.paper-why {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 13px;
 }
 </style>

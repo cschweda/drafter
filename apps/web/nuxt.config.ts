@@ -8,7 +8,7 @@ import { findDuplicateIds, moduleFolders, moduleIconNames } from './scripts/modu
 import { PLAUSIBLE_INIT, PLAUSIBLE_SRC } from './scripts/plausible.mjs';
 import { TOUR_ICONS } from './scripts/tour-icons.mjs';
 import { buildCommit, drafterVersion } from './scripts/version.mjs';
-import { OG_IMAGE, SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from './site';
+import { OG_IMAGE, SITE_DESCRIPTION, SITE_PUBLISHED, SITE_TITLE, SITE_URL } from './site';
 import { AUTHOR, siteJsonLd } from './site-data';
 
 /** The workspace packages, at the repository root. */
@@ -282,6 +282,10 @@ export default defineNuxtConfig({
         { name: 'twitter:title', content: SITE_TITLE },
         { name: 'twitter:description', content: SITE_DESCRIPTION },
         { name: 'twitter:image', content: OG_IMAGE },
+        // When the site was first published and when it last changed (the commit it was built
+        // from), as meta tags too: some readers look for these and not in the JSON-LD's graph.
+        { property: 'article:published_time', content: SITE_PUBLISHED },
+        ...(COMMIT?.date ? [{ property: 'article:modified_time', content: COMMIT.date }] : []),
       ],
       link: [
         { rel: 'canonical', href: `${SITE_URL}/` },

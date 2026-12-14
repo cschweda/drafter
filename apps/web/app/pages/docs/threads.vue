@@ -28,7 +28,9 @@ useDocsHead({
     </p>
     <p>
       Threads are for a screenplay, a stage play, and a novel. They are free,
-      they stay in your file, and nothing about them is sent anywhere.
+      they stay in your file, and Drafter sends nothing about them anywhere.
+      (An AI app you have connected with Drafter for Claude sees them only when
+      you ask it to include your notes; see below.)
     </p>
 
     <h2 id="tagging">Tagging a scene</h2>
@@ -172,7 +174,8 @@ She counts the keys twice.</code></pre>
       <a href="/docs/drafter-for-claude/">Drafter for Claude</a> shows each
       scene’s threads in <code>script_overview</code> and
       <code>read_scene</code>, so an AI app you use can answer “which scenes is
-      the heist in?” The <a href="/docs/story-atlas/">Story Atlas</a>’s old
+      the heist in?” A thread is a note, so it is left out unless you ask the
+      app to include your notes, like every other note. The <a href="/docs/story-atlas/">Story Atlas</a>’s old
       “Threads” section, the arcs from a setup to its payoff, is now called
       <strong>Setups and payoffs</strong>, so that “thread” means a plot thread
       everywhere.
@@ -180,9 +183,11 @@ She counts the keys twice.</code></pre>
 
     <h2 id="not-yet">Not yet</h2>
     <p>
-      Threads don’t yet appear in exports (PDF, HTML, or the Story Atlas’s own
+      Threads aren’t yet drawn in exports (PDF, HTML, or the Story Atlas’s own
       pictures) or in the script’s margin. Those are listed in the project’s
-      plans. The Structure strip can already color its scenes by thread; see
+      plans. A thread is a note, though, so a Markdown or Final Draft export
+      with <strong>Include notes</strong> on (it is off unless you turn it on)
+      carries each <code>[[Thread: …]]</code> note as a note, with the others. The Structure strip can already color its scenes by thread; see
       <a href="/docs/#color-by">Color by</a>.
     </p>
   </article>

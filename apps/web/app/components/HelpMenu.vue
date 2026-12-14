@@ -65,7 +65,7 @@ const items = computed<DropdownMenuItem[][]>(() => {
   <!-- MenuButton: non-modal, with Tab closing the menu and giving focus back to the button.
        The button's look is menus.css's `.bar-menu`, shared with About. -->
   <MenuButton :items="items" :content="{ align: 'end', onCloseAutoFocus }">
-    <button ref="button" type="button" class="bar-menu" aria-label="Help" title="Help">
+    <button ref="button" type="button" class="bar-menu" aria-label="Help" title="Help" data-tour="help">
       <UIcon name="i-lucide-circle-help" class="bar-menu-icon" aria-hidden="true" />
       <span class="label" aria-hidden="true">Help</span>
       <UIcon name="i-lucide-chevron-down" class="caret" aria-hidden="true" />

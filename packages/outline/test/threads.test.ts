@@ -197,8 +197,10 @@ describe('merge, half-done edits, and labels already in a script', () => {
     expect(meta(out)).toBeUndefined();
   });
 
-  // A stray two-space line between two Thread notes: the first can't be taken out safely.
-  const stuck = 'INT. A - DAY\n\nOne.\n[[Thread: A]]\n  \n[[Thread: A]]\n';
+  // A scene that can't be rewritten: more Thread notes than one scene's edit takes on (64). (Until
+  // the audit of 14 December 2026 this was a two-space line between two notes at the script's end,
+  // which only looked stuck because the edit was checked without the text after the scene.)
+  const stuck = `INT. A - DAY\n\nOne.\n\n${'[[Thread: A]]\n\n'.repeat(65)}`;
   const withMeta = `INT. B - DAY\n\n[[Thread: A]]\n\n${stuck}\n/* drafter\n{"v":1,"threads":{"a":{"name":"Ay"}}}\n*/\n`;
 
   test('remove is all or nothing', () => {
@@ -377,4 +379,63 @@ test('apply from helpers agrees with cm on sorted changes', () => {
   const { doc, index } = indexOf(source);
   const r = renameThread(doc, index, 'A', 'B');
   expect(apply(source, r.changes)).toBe(cm(source, r.changes));
+});
+
+// Red/blue audit of 14 December 2026, B1, B2, B5, B6.
+describe('what the audit of 14 December 2026 found', () => {
+  const blocks = (source: string) => parse(source).blocks.map((b) => b.kind);
+
+  test('B2: removing or renaming a thread whose note sits on the line above the next heading keeps both scenes', () => {
+    for (const next of ['INT. B - DAY', '.B']) {
+      const source = `INT. A - DAY\n\nAnn waits.\n\n[[Thread: heist]]\n${next}\n\nBob runs.\n`;
+      const { index, doc } = indexOf(source);
+      expect(index.scenes).toHaveLength(2);
+      for (const made of [
+        removeThread(doc, index, 'heist'),
+        renameThread(doc, index, 'heist', 'the job'),
+      ]) {
+        const out = cm(source, made.changes);
+        // Changed or left alone, never two scenes run into one.
+        expect(indexOf(out).index.scenes).toHaveLength(2);
+        expect(blocks(out).filter((k) => k === 'scene_heading')).toHaveLength(2);
+        expect(out).toContain('Bob runs.');
+      }
+      const removed = cm(source, removeThread(doc, index, 'heist').changes);
+      expect(threadsOf(removed)).toEqual([[], []]);
+    }
+  });
+
+  test('B6: a note over two lines at the head of a paragraph is not quietly emptied', () => {
+    const source = 'INT. A - DAY\n\n[[Thread: a,\nb]] Ann waits.\n\nINT. B - DAY\n\nBob.\n';
+    const { index, doc } = indexOf(source);
+    expect(index.scenes[0]?.threads).toEqual(['a', 'b']);
+    const scene = sceneAt(index, 1);
+    for (const out of [
+      cm(source, renameThread(doc, index, 'a', 'zz').changes),
+      cm(source, setSceneThreads(doc, scene, ['zz', 'b'])),
+      cm(source, removeThread(doc, index, 'a').changes),
+    ]) {
+      const got = threadsOf(out)[0] ?? [];
+      // Done as asked, or not done at all: `b` is never lost.
+      expect(got).toContain('b');
+      expect(out).toContain('Ann waits.');
+    }
+  });
+
+  test('B1: a scene’s notes are read for 48 threads at most', () => {
+    const many = Array.from({ length: 8000 }, (_, i) => `t${i}`).join(',');
+    const { index } = indexOf(`INT. A - DAY\n\n[[Thread: ${many}]]\n\nAnn.\n`);
+    expect(index.scenes[0]?.threads).toHaveLength(48);
+    expect(index.scenes[0]?.threads[0]).toBe('t0');
+  });
+
+  test('B5: a scene of thousands of Thread notes is refused at once, not rewritten note by note', () => {
+    const notes = Array.from({ length: 4000 }, (_, i) => `[[Thread: n${i % 7}]]`).join('\n\n');
+    const source = `INT. A - DAY\n\nAnn.\n\n${notes}\n\nINT. B - DAY\n\nBob.\n`;
+    const { index, doc } = indexOf(source);
+    const began = performance.now();
+    expect(removeThread(doc, index, 'n3')).toEqual({ changes: [], scenes: 0 });
+    // Unfixed, 4,000 notes took 17 seconds.
+    expect(performance.now() - began).toBeLessThan(3000);
+  });
 });

@@ -109,7 +109,7 @@ const linesOnPage = computed(() => {
 });
 const bars = computed(() => {
   const scenes = index.value?.scenes ?? [];
-  const most = Math.max(1, ...scenes.map((s) => s.pages?.eighths ?? 0));
+  const most = scenes.reduce((n, s) => Math.max(n, s.pages?.eighths ?? 0), 1);
   const out: Array<{ at: number; x: number; w: number; y: number; h: number }> = [];
   scenes.forEach((scene, at) => {
     const p = scene.pages;

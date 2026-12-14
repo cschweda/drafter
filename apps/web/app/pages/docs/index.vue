@@ -138,7 +138,10 @@ const about: Record<string, string> = {
       with a list of its sections beside it: General, Writing, Script, Spelling, Files, Modules,
       and About. Choose a section to jump to it; nothing is hidden, so you can also just scroll, or
       Tab through every setting. <strong>Page colour</strong> there chooses paper pages (the
-      default) or a dark page for writing at night; printing and every export stay on white paper.
+      default), a brighter, softer, or creamier white, or a dark page for writing at night;
+      <strong>Preview paper</strong> draws a Markdown document’s preview on a sheet in one of those
+      whites, or on none (the default, which follows the theme). Both are for the screen alone:
+      printing and every export stay on white paper.
       Drafter opens dark. Pick light with the theme button, or turn on
       <strong>Match system appearance</strong> to follow your computer; Drafter keeps your choice.
     </p>
@@ -156,10 +159,12 @@ const about: Record<string, string> = {
       <strong>Typewriter sounds and typewriter scrolling are two different things.</strong>
       <strong>Typewriter scrolling</strong>, the text-cursor button in the Source’s header (and in
       Settings), keeps the line you’re writing in the middle of the pane, silently.
-      <strong>Typewriter sounds</strong>, in Settings → Writing or the palette (“Turn on typewriter
-      sounds”), plays a typewriter’s key as you type in the Source and its bell when you start a new
-      line. Sounds are off unless you turn them on, are made in your browser with no audio files,
-      and a shortcut makes none.
+      <strong>Typewriter sounds</strong>, the speaker button in the bar along the bottom (and in Settings → Writing,
+      or the palette’s “Turn on typewriter sounds”), plays a typewriter’s keys as you type in the Source. <strong>Typewriter sound</strong>,
+      under it in Settings, chooses which: <strong>Electric</strong>, a recording of an IBM
+      buckling-spring keyboard, each key with its press and its release, or
+      <strong>Manual</strong>, a typewriter’s clack and its bell when you start a new line. Sounds
+      are off unless you turn them on, are part of Drafter itself, so nothing is fetched from anywhere else and they work offline, and a shortcut makes none.
     </p>
 
     <h2 id="color-by">The Structure strip and Color by</h2>

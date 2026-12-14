@@ -14,8 +14,17 @@ minimumReleaseAgeExclude:
 # Indirect dependencies held at a patched version (Dependabot's security alerts, 2026-11-04), where
 # no direct dependency's update brings the fix in. All are build-time tools: none ships to a writer.
 overrides:
-  # Through listhen (Nuxt's dev server, for local HTTPS): twelve advisories, fixed in 1.4.1.
-  node-forge: ^1.4.1
+  # Through listhen (Nuxt's dev server, for local HTTPS): twelve advisories, fixed in 1.4.1, and
+  # one more fixed in 1.4.4 (red/blue audit of 14 December 2026, D3).
+  node-forge: ^1.4.4
+  # Red/blue audit of 14 December 2026, D3: three more build-time tools held at a patched version
+  # of the major they were on. cross-spawn (GHSA-ghv9-86vm-4v8m, critical, and two high), terser,
+  # and tar's 7.x line (7.5.24 closes one advisory; the rest need tar 8, a major the tools that
+  # bring it in, electron-builder and node-gyp, don't yet ask for: those stay open, see DEFERRED).
+  cross-spawn: ^7.1.1
+  terser: ^5.51.3
+  tar@7: ^7.5.24
+  minimatch@11: ^11.0.10
   # fontless's own copy (the build's font step); the rest of the build is on 0.28 already.
   fontless>esbuild: ^0.28.1
   # @nuxt/ui's own copy was 4.6.2 (GHSA-mjrq-cffv-q4qc: the dev server serves files from a parent

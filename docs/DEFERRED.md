@@ -360,6 +360,7 @@ Color by and pacing (v0.29.0) leave, from `docs/drafter-color-by-and-pacing-desi
 - **The Novel gates (2026-11-04), under the whole suite's load:** `character-grid.spec.ts:298` (Firefox, "paints within budget"), `export.spec.ts:938` (WebKit, "the script is unchanged by choosing options"), and `notes.spec.ts:251` (phone, "adds a note at the cursor with a category") each failed once in 5,680 and passed 3 of 3 alone.
 - Firefox palette: Enter sometimes doesn't run the highlighted command (also with Take snapshot…, older than drafts); drafts.spec retries.
 - **Under heavy load on one machine** (the Story Atlas plan, 2026-11-01, load average near 50): `@drafter/history`'s scaling test, `@drafter/outline`'s `markdown.properties`, and `@drafter/render-html-file`'s `document.properties` each timed out once in a whole-repo run and passed alone.
+- **`e2e/settings.spec.ts`, "Settings has sections and every setting is still reachable by keyboard", in the iPhone setup (WebKit) only** (2026-12-14, found locally; pull requests run Chromium). Choosing Spelling right after the dialog opens now and then leaves the column at the top with focus on nothing: in the failing runs `scrollTop` is 0 and the heading was never focused, so the choice did nothing or was undone at once. 1 in 40 on `staging` before the paper whites, 6 in 40 after them (a taller General section; the sample is small). Opened and tapped by hand it never fails, and a direct probe of the dialog was right 10 times in 10. To find: what runs just after the dialog opens on a phone and takes focus or redraws the column.
 
 ## Trap documents
 
@@ -392,6 +393,18 @@ From the [privacy audit](privacy-audit-2026-11-03.md); finding 1 and the rest we
 
 - **Plausible's script runs in the editor's page on drafter.dev**, by the maintainer's choice (every page, for the basic traffic). It is the one outside code there, and the security policy lets it send to plausible.io. Only page views and time on a page leave, cut down (`apps/web/scripts/plausible.mjs`), but the script itself could change on Plausible's side. If that ever matters more: host a reviewed copy on drafter.dev, with `connect-src` narrowed to `https://plausible.io/api/event`.
 - **Plausible's dashboard settings** (outbound links, file downloads, form submissions) live outside the repository. The snippet drops those events whatever they say; turning them off on the dashboard would only tidy it.
+
+## Red/blue team audit, 14 December 2026
+
+From the [red/blue team audit](redblue-audit-2026-12-14.md); everything else it found is fixed.
+
+- **A novel's thread rename is quadratic in passages (B9):** 9 seconds at 8,000. `withNode` in `packages/novel/src/threads.ts` copies every node for each passage; build the map once per edit.
+- **29 advisories in build-time tools (D3)**, none critical, none shipped: `tar` (needs 8.x; electron-builder, node-gyp, and node-pre-gyp ask for 7), `glob`, and `minimatch` (majors the tools bringing them in don't yet ask for). Look again when electron-builder or Nitro moves.
+- **The desktop workflow fails on `main` (D4):** the shell's end-to-end tests, on Linux, Windows, and macOS, on 30 November and 13 December. It blocks a release.
+- **`w1913` and "constructor" (C2):** the lookup indexes are plain objects, so the one headword that is also a name on JavaScript's object throws. Fix it there (a `Map`, or `Object.hasOwn`), and check whether 0.3.0 already has.
+- **Four dictionary phrase links ask before opening in the desktop app (C4):** their anchors are over the 64 characters a trusted address may have. A test that runs every address of the pinned build through `trustedExternal` would settle whether to raise it.
+- **A thread note directly above a heading, in the property tests (B2):** the shape has its own test now; the generator in `threads.properties.test.ts` still never makes it.
+- **A day-to-day GitHub token without admin or `workflow` scope**, for the maintainer: the rulesets bind a stolen token only while it can't delete them.
 
 ## Red/blue team audit, 3 November 2026
 

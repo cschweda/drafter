@@ -193,13 +193,20 @@ describe('script_overview', () => {
     expect(included.acts[0]?.synopsis).toBe('The farm. [[secret]]');
   });
 
-  it('each scene lists its threads, with their names', async () => {
+  it('each scene lists its threads, with their names, only when notes are asked for', async () => {
     const dir = tempFolder();
     put(
       join(dir, 'Lib', 'threads.fountain'),
       'INT. FARM - DAY\n\n[[Thread: A, B]]\nHay.\n\nINT. BARN - NIGHT\n\nSmoke.\n\n/* drafter\n{"v":1,"threads":{"a":{"name":"The heist"}}}\n*/\n',
     );
-    const got = await overview([join(dir, 'Lib')], { script: 'Lib/threads.fountain' });
+    // Threads are notes: none without `include: ["notes"]` (red/blue audit of 14 December 2026, E1).
+    const quiet = await overview([join(dir, 'Lib')], { script: 'Lib/threads.fountain' });
+    expect(quiet.scenes[0]?.threads).toEqual([]);
+    expect(JSON.stringify(quiet)).not.toContain('The heist');
+    const got = await overview([join(dir, 'Lib')], {
+      script: 'Lib/threads.fountain',
+      include: ['notes'],
+    });
     const scenes = got.scenes;
     expect(scenes[0]?.threads).toEqual([
       { label: 'A', name: 'The heist' },

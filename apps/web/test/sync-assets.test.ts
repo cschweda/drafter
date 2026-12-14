@@ -40,6 +40,7 @@ describe('syncAssets', () => {
       'fonts/story-atlas/Archivo-Regular.woff2',
       'fonts/story-atlas/Archivo-SemiBold.woff2',
       'fonts/story-atlas/CourierPrime-Regular.woff2',
+      'licenses/kbsim.txt',
       'favicon.svg',
       'favicon.ico',
       'favicon-unsaved.svg',

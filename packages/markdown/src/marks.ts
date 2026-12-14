@@ -140,8 +140,14 @@ export function opensTitle(source: string, at: number): boolean {
   const ends = (code: number) => code === LF || code === CR || Number.isNaN(code);
   while (blank(source.charCodeAt(i))) i++;
   // The destination: in angle brackets, or up to a space, or the `)` that closes the link.
+  // The destination is followed as far as a title is: without a limit, a line of `[a](` over and
+  // over had each one read to the line's end, the square of the line, in the one check written to
+  // stop such costs (red/blue audit of 14 December 2026, B3). The parser takes a destination this
+  // long in its stride, so past the limit this is no unclosed title.
+  const reach = i + TITLE_REACH;
   if (source.charCodeAt(i) === LESS) {
     for (i++; ; i++) {
+      if (i > reach) return false;
       const code = source.charCodeAt(i);
       if (ends(code) || code === LESS) return false;
       if (code === BACKSLASH) i++;
@@ -151,6 +157,7 @@ export function opensTitle(source: string, at: number): boolean {
   } else {
     let depth = 0;
     for (; ; i++) {
+      if (i > reach) return false;
       const code = source.charCodeAt(i);
       if (ends(code) || blank(code)) break;
       if (code === BACKSLASH) i++;

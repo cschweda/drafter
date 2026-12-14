@@ -11,10 +11,15 @@ import { useDefinitions } from '~/definitions/use-definitions';
 import { desktop, isDesktopBuild } from '~/desktop';
 import { useModules } from '~/modules/registry';
 import { settingsOpen } from '~/settings/dialog';
+import { PAGE_COLOR_NAMES, PREVIEW_PAPER_NAMES } from '~/settings/paper-names';
 import {
+  KEY_SOUNDS,
+  type KeySound,
   PAGE_COLORS,
   PAPERS,
   type PageColor,
+  PREVIEW_PAPERS,
+  type PreviewPaper,
   type Settings,
   TEXT_SIZES,
   useSettings,
@@ -135,7 +140,7 @@ const SWITCHES: Switch[] = [
     section: 'writing',
     key: 'keySounds',
     label: 'Typewriter sounds',
-    why: 'Hear a typewriter’s key as you type in the Source, and its bell when you start a new line. Just for fun, and off unless you turn it on. It doesn’t move the page: that’s Typewriter scrolling, above.',
+    why: 'Hear a typewriter’s keys as you type in the Source, in the sound chosen below. Just for fun, and off unless you turn it on. It doesn’t move the page: that’s Typewriter scrolling, above.',
   },
   {
     section: 'about',
@@ -258,10 +263,22 @@ function onSize(event: Event) {
 
 // ---- Page colour (fresh-look design §4) -----------------------------------------------------
 
-const PAGE_COLOR_NAMES: Readonly<Record<PageColor, string>> = { paper: 'Paper', dark: 'Dark' };
+function onPreviewPaper(event: Event) {
+  void set('previewPaper', (event.target as HTMLSelectElement).value as PreviewPaper);
+}
 
 function onPageColor(event: Event) {
   void set('pageColor', (event.target as HTMLSelectElement).value as PageColor);
+}
+
+// The sound Typewriter sounds makes (editor/key-sounds.ts), heard only while that switch is on.
+const KEY_SOUND_NAMES: Readonly<Record<KeySound, string>> = {
+  electric: 'Electric',
+  manual: 'Manual, with a bell',
+};
+
+function onKeySound(event: Event) {
+  void set('keySound', (event.target as HTMLSelectElement).value as KeySound);
 }
 
 const WRITING_MODE_NAMES: Readonly<Record<WritingMode, string>> = {
@@ -397,8 +414,9 @@ const licences = HELP_PAGES.find((page) => page.id === 'help-licences');
           <div class="text">
             <label for="settings-page-color" class="name">Page colour</label>
             <p id="settings-page-color-why" class="why">
-              The pages drawn beside your writing: paper, or a dark page for writing at night.
-              Printing, the PDF, and every export are always on white paper.
+              The pages drawn beside your writing: paper, a brighter, softer, or creamier white, or
+              a dark page for writing at night. Printing, the PDF, and every export are always on
+              white paper.
             </p>
           </div>
           <select
@@ -410,6 +428,27 @@ const licences = HELP_PAGES.find((page) => page.id === 'help-licences');
           >
             <option v-for="color in PAGE_COLORS" :key="color" :value="color">
               {{ PAGE_COLOR_NAMES[color] }}
+            </option>
+          </select>
+        </div>
+        <div class="row">
+          <div class="text">
+            <label for="settings-preview-paper" class="name">Preview paper</label>
+            <p id="settings-preview-paper-why" class="why">
+              Draw a Markdown document’s preview on a sheet of paper, in one of the whites above.
+              No paper follows the light or dark theme. On screen only: the PDF and every export
+              stay as they are.
+            </p>
+          </div>
+          <select
+            id="settings-preview-paper"
+            class="size"
+            aria-describedby="settings-preview-paper-why"
+            :value="settings.previewPaper"
+            @change="onPreviewPaper"
+          >
+            <option v-for="paper in PREVIEW_PAPERS" :key="paper" :value="paper">
+              {{ PREVIEW_PAPER_NAMES[paper] }}
             </option>
           </select>
         </div>
@@ -464,6 +503,27 @@ const licences = HELP_PAGES.find((page) => page.id === 'help-licences');
             :checked="settings[item.key]"
             @change="set(item.key, ($event.target as HTMLInputElement).checked)"
           >
+        </div>
+        <div class="row">
+          <div class="text">
+            <label for="settings-key-sound" class="name">Typewriter sound</label>
+            <p id="settings-key-sound-why" class="why">
+              What Typewriter sounds plays. Electric is a recording of an IBM buckling-spring
+              keyboard, the nearest thing to an electric typewriter’s keys. Manual is a typewriter’s
+              clack, and its bell when you start a new line.
+            </p>
+          </div>
+          <select
+            id="settings-key-sound"
+            class="size"
+            aria-describedby="settings-key-sound-why"
+            :value="settings.keySound"
+            @change="onKeySound"
+          >
+            <option v-for="sound in KEY_SOUNDS" :key="sound" :value="sound">
+              {{ KEY_SOUND_NAMES[sound] }}
+            </option>
+          </select>
         </div>
       </section>
       <section :id="sectionId('script')" class="section" aria-labelledby="settings-script-title">

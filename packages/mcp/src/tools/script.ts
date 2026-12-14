@@ -163,7 +163,7 @@ function sceneThreads(loaded: Script, s: number): Array<{ label: string; name: s
 }
 
 /** What every scene says of itself: its heading, place, time, and who is in it, each bounded. */
-function sceneFacts(loaded: Script, s: number) {
+function sceneFacts(loaded: Script, s: number, include: Include) {
   const { index, cast } = loaded;
   const scene = index.scenes[s] as Script['index']['scenes'][number];
   const place = cast.places[s];
@@ -179,7 +179,10 @@ function sceneFacts(loaded: Script, s: number) {
     time: place?.time ? clipText(place.time, TEXT_LIMITS.heading).text : null,
     who,
     ...(who.length < names.length ? { who_more: names.length - who.length } : {}),
-    threads: sceneThreads(loaded, s),
+    // A thread's label is the text of a `[[Thread: …]]` note, and its name is kept in Drafter's own
+    // block at the end of the script: both are the writer's private marks, so they come only when
+    // notes are asked for, as every other note does (red/blue audit of 14 December 2026, E1).
+    threads: include.includes('notes') ? sceneThreads(loaded, s) : [],
   };
 }
 
@@ -409,7 +412,7 @@ async function overview(args: OverviewInput, ctx: ToolContext): Promise<Overview
   const { doc, index, cast, map, layout, template } = loaded;
 
   const scenes: OverviewScene[] = index.scenes.map((scene, s) => {
-    const facts = sceneFacts(loaded, s);
+    const facts = sceneFacts(loaded, s, include);
     const synopsis = scene.synopses[0];
     return {
       n: s + 1,
@@ -550,7 +553,7 @@ export const scriptOverview: ToolDef<OverviewInput, OverviewOutput> = {
   name: 'script_overview',
   title: 'Script overview',
   description:
-    'The shape of one script: its title page (never the contact), template, pages, and running time; its acts with their synopses; every scene with its heading, place, time of day, act, page, length, synopsis, who is in it, and its threads (each a label and the name the writer gave it, or null); every character’s speeches, words, share of the talking, scenes, long absences, and who they are most often with; its places; what is still to be written; and a count of problems. For a Markdown document, its title and sections; for a novel, its parts, chapters, and sections, each with its words and the status, synopsis, and word target the writer keeps for it. Notes and the boneyard are left out unless include asks for them. Pass `next` back as `cursor` for more scenes. A field ending `_cut` means its text was too long and only its start is shown; one ending `_more` counts what didn’t fit.',
+    'The shape of one script: its title page (never the contact), template, pages, and running time; its acts with their synopses; every scene with its heading, place, time of day, act, page, length, synopsis, who is in it, and, only with `include: ["notes"]`, its threads (each a label and the name the writer gave it, or null; an empty list otherwise); every character’s speeches, words, share of the talking, scenes, long absences, and who they are most often with; its places; what is still to be written; and a count of problems. For a Markdown document, its title and sections; for a novel, its parts, chapters, and sections, each with its words and the status, synopsis, and word target the writer keeps for it. Notes and the boneyard are left out unless include asks for them. Pass `next` back as `cursor` for more scenes. A field ending `_cut` means its text was too long and only its start is shown; one ending `_more` counts what didn’t fit.',
   input: overviewInput,
   output: overviewOutput,
   run: overview,
@@ -625,7 +628,7 @@ function sceneItem(loaded: Loaded, n: number, include: Include): { item: ReadIte
   }
   const { doc, index, map } = loaded;
   const scene = index.scenes[n - 1] as Script['index']['scenes'][number];
-  const facts = sceneFacts(loaded, n - 1);
+  const facts = sceneFacts(loaded, n - 1, include);
   const shown = visible(doc, scene.span.from, scene.span.to, include);
   return {
     item: {
@@ -702,7 +705,7 @@ export const readScene: ToolDef<ReadInput, ReadOutput> = {
   name: 'read_scene',
   title: 'Read a scene',
   description:
-    'One scene as the writer wrote it, or a run of up to 10 (`through`, a later scene), with each scene’s heading, place, time of day, act, page, minutes, who is in it, and its threads (each a label and its name, or null). Name a scene by its place in order (`7`), its written scene number (`7A`), or words from its heading (`radio room`). Notes and the boneyard are left out unless include asks for them. A scene too long for one answer comes in parts: pass `next` back as `cursor`.',
+    'One scene as the writer wrote it, or a run of up to 10 (`through`, a later scene), with each scene’s heading, place, time of day, act, page, minutes, who is in it, and, only with `include: ["notes"]`, its threads (each a label and its name, or null; an empty list otherwise). Name a scene by its place in order (`7`), its written scene number (`7A`), or words from its heading (`radio room`). Notes and the boneyard are left out unless include asks for them. A scene too long for one answer comes in parts: pass `next` back as `cursor`.',
   input: readInput,
   output: readOutput,
   run: readRun,

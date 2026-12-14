@@ -56,8 +56,8 @@ Ten tools, each annotated `readOnlyHint: true`, `destructiveHint: false`, `idemp
 | Tool | What it returns | Limits |
 |---|---|---|
 | `list_scripts` | Each file's path, kind, title, scene count, date, size, and the drafts and cuts beside it, with a manifest: what is inside each file (`content`), whether that matches its name (`matches_name`), and why it is refused (`refused`), and counts of each | 500 files, 6 levels; 100 MB read a call; links to folders never followed |
-| `script_overview` | The title page (never Contact), template, pages, running time, acts and synopses, every scene (with its threads, each a label and name), every character's figures, places, what is still to write, and a count of problems; a Markdown document's title and sections | Scenes paged |
-| `read_scene` | One scene, or a run of up to 10 (`through`), as written, with its heading, place, time, act, page, minutes, cast, and threads | A long scene in parts |
+| `script_overview` | The title page (never Contact), template, pages, running time, acts and synopses, every scene (with its threads, each a label and name, only when notes are included), every character's figures, places, what is still to write, and a count of problems; a Markdown document's title and sections | Scenes paged |
+| `read_scene` | One scene, or a run of up to 10 (`through`), as written, with its heading, place, time, act, page, minutes, cast, and, only when notes are included, threads | A long scene in parts |
 | `character_lines` | Every speech of one character (any case, with or without an extension), with extensions, parentheticals, and dual dialogue, and their figures | A long speech in parts |
 | `list_drafts` | Each frozen draft's number, IDs, date, note, pages, scenes, and words, and whether its text still matches its ID; never its text | 50 a page; no figures for a draft over 5 MB |
 | `compare_drafts` | What changed between two drafts, or a draft and `now`, by scene, with totals | A scene of more than 400 changed lines comes as counts until named; a draft over 5 MB refused |
@@ -78,7 +78,7 @@ Every answer's `structuredContent` (and its `content[0].text`, the same JSON) st
 
 The writer's text, file names and character names included, appears only inside JSON string values. A refusal is `isError: true` with the JSON `{ about, error }` (input that fails a tool's schema gets the SDK's own plain-text message). No answer is longer than 40,000 characters: a longer one stops at a whole scene, speech, or hit and returns `next`, an HMAC-signed cursor; a cursor for a file that has changed, or one that was made up, starts again from the beginning (`restarted: true`).
 
-Notes and the boneyard are left out unless asked for (`include: ["notes"]`, `["boneyard"]`, or the options above), and every answer that could carry them says how many it left out (`left_out`). Never returned: Drafter's `/* drafter … */` metadata blocks, the title page's Contact, Drafter's own storage, and the text of a file a tool wasn't asked about.
+Notes and the boneyard are left out unless asked for (`include: ["notes"]`, `["boneyard"]`, or the options above), and every answer that could carry them says how many it left out (`left_out`). A scene's threads are notes, so they come only with `include: ["notes"]`: each label, and the name the writer gave it (the one thing read out of Drafter's block at the end of a script). Never returned: the rest of Drafter's `/* drafter … */` metadata blocks, the title page's Contact, Drafter's own storage, and the text of a file a tool wasn't asked about.
 
 ## Safety
 

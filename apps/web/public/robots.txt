@@ -2,3 +2,5 @@
 # Nothing here holds a writer's script: scripts stay in each writer's own browser and files.
 User-agent: *
 Allow: /
+
+Sitemap: https://drafter.dev/sitemap.xml

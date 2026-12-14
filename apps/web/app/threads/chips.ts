@@ -17,13 +17,23 @@ export interface Chip {
 export const chipName = (label: string, name: string | null): string =>
   name ? `thread ${label}, ${name}` : `thread ${label}`;
 
+const NONE: Chip[] = [];
+const keyed = new WeakMap<readonly ThreadInfo[], Map<string, ThreadInfo>>();
+
 /** A chip for each of `labels`, in order, named and colored from `info`. */
 export function chipsOf(
   labels: readonly string[] | undefined,
   info: readonly ThreadInfo[],
 ): Chip[] {
-  if (!labels || labels.length === 0) return [];
-  const byKey = new Map(info.map((t) => [t.key, t]));
+  // One empty list for every row with no thread, and the threads keyed once for each list: a new
+  // list and a new Map for each of 8,000 rows, twice a row, stalled every pause in typing for ten
+  // seconds with the Outline open (red/blue audit of 14 December 2026, B4).
+  if (!labels || labels.length === 0) return NONE;
+  let byKey = keyed.get(info);
+  if (!byKey) {
+    byKey = new Map(info.map((t) => [t.key, t]));
+    keyed.set(info, byKey);
+  }
   return labels.map((label) => {
     const key = normalizeLabel(label);
     const found = byKey.get(key);

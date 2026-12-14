@@ -721,8 +721,10 @@ for (const theme of THEMES) {
       await expect(step).toBeVisible();
       // The intro card fades out over the first step; it is measured once it has gone.
       await expect(intro).toBeHidden();
-      for (let index = 1; index <= 11; index++) {
-        await expect(step).toContainText(`${index} / 11`);
+      // Thirteen steps with a status bar (640px up), twelve without: Typewriter sounds points at it.
+      const steps = (page.viewportSize()?.width ?? 0) >= 640 ? 13 : 12;
+      for (let index = 1; index <= steps; index++) {
+        await expect(step).toContainText(`${index} / ${steps}`);
         // The step's own fade has settled before it is measured.
         await expect(step).toHaveCSS('opacity', '1');
         await clean(page, `tour step ${index}`);

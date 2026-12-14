@@ -150,6 +150,26 @@
   --sheet-extreme: #000000;
 }
 
+/* Page colour's three more whites (2026-12-14): the paper in another shade, with the paper's ink,
+   focus ring, and marks. A Markdown preview on paper takes the same shades (MarkdownPane.vue). */
+:root {
+  --paper-bright: #ffffff;
+  --paper-soft: #f7f5ef;
+  --paper-cream: #f3ecd9;
+}
+
+:root[data-page-color="bright"] {
+  --sheet: var(--paper-bright);
+}
+
+:root[data-page-color="soft"] {
+  --sheet: var(--paper-soft);
+}
+
+:root[data-page-color="cream"] {
+  --sheet: var(--paper-cream);
+}
+
 :root[data-page-color="dark"] {
   --sheet: var(--page-dark);
   --sheet-ink: var(--page-dark-ink);
