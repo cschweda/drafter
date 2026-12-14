@@ -64,9 +64,23 @@ const NO_THREAD_ENTRY: LegendEntry = {
   token: 'var(--thread-none)',
 };
 
+const keyed = new WeakMap<readonly ThreadInfo[], Map<string, ThreadInfo>>();
+/**
+ * The threads by key, made once for each list: looking each key up with `find` cost the threads
+ * times the labels on every draw of the strip (red/blue audit of 14 December 2026, B8).
+ */
+function byKey(info: readonly ThreadInfo[]): Map<string, ThreadInfo> {
+  let map = keyed.get(info);
+  if (!map) {
+    map = new Map(info.map((t) => [t.key, t]));
+    keyed.set(info, map);
+  }
+  return map;
+}
+
 /** The thread's legend entry: its label and name, in its Threads color. */
 function threadEntry(key: string, info: readonly ThreadInfo[]): LegendEntry {
-  const found = info.find((t) => t.key === key);
+  const found = byKey(info).get(key);
   if (!found) return { key, words: key, token: 'var(--thread-none)' };
   return {
     key,
@@ -128,7 +142,7 @@ export function valueSuffix(
 ): string {
   if (by === 'thread') {
     if (keys.length === 0) return 'no thread';
-    const labels = keys.map((key) => info.find((t) => t.key === key)?.label ?? key);
+    const labels = keys.map((key) => byKey(info).get(key)?.label ?? key);
     return `${keys.length === 1 ? 'thread' : 'threads'} ${list(labels)}`;
   }
   const key = keys[0] ?? '';

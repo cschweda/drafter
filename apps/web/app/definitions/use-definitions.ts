@@ -194,6 +194,8 @@ function create(): DefinitionsSession {
         // A download begun while this question was out is still running: leave it its state.
         if (!downloading()) state.value = 'absent';
         shown.value = null;
+      } else if (reply.type === 'word-failed') {
+        problem.value = 'Couldn’t look that word up. The dictionary itself is fine.';
       } else if (reply.type === 'failed') {
         problem.value =
           'Couldn’t read the dictionary. Remove it in Settings and download it again.';

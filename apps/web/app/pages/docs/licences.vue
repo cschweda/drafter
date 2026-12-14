@@ -9,7 +9,7 @@ if (!page) throw new Error('The Third-party licences page is not in the list of 
 useDocsHead({
   ...page,
   description:
-    'Other people’s work inside Drafter: the spellchecker and its dictionaries, Definitions’ reader and dictionary, the fonts, and Drafter for Claude’s SDK, with versions and licences.',
+    'Other people’s work inside Drafter: the spellchecker and its dictionaries, Definitions’ reader and dictionary, a typewriter sound, the fonts, and Drafter for Claude’s SDK, with versions and licences.',
 });
 
 // The versions docs/DEPENDENCIES.md records, pinned in packages/spell/package.json; the
@@ -100,6 +100,23 @@ const dictionaries = SPELL_LANGUAGES.map((language) => DICTIONARIES[language]);
         <cite>Webster’s Revised Unabridged Dictionary</cite> (1913), from Project Gutenberg eBook
         #29765. The 1913 text is in the public domain in the United States, and W1913’s edition is
         dedicated to the public domain under CC0 1.0: no conditions.
+      </p>
+    </section>
+
+    <h2 id="sounds">Typewriter sounds</h2>
+
+    <section>
+      <h3>kbsim</h3>
+      <p>
+        The recordings of an IBM buckling-spring keyboard that are the Electric sound of Typewriter
+        sounds: twelve short clips of keys going down and coming up, from kbsim, a keyboard
+        simulator. Under the MIT License.
+      </p>
+      <p>Copyright (c) Thomas Lai</p>
+      <p>
+        Terms: use, copy, change, and share them freely, keeping their copyright and licence with
+        them.
+        <a href="/licenses/kbsim.txt">kbsim’s licence (full text)</a>
       </p>
     </section>
 

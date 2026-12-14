@@ -10,7 +10,9 @@ import {
   MarkedTooDensely,
   parseMarkdown,
 } from '../src';
+import { opensTitle } from '../src/marks';
 import { readWhole } from '../src/parse';
+import { MAX_GROWTH, SCALING_TIMEOUT, scaling } from './scaling';
 
 // A paragraph thick with emphasis or link marks costs the parsers time in their number squared:
 // one is refused before it is parsed (red/blue audit, 2026-11-03).
@@ -242,5 +244,35 @@ describe('marks that only look paired', () => {
     expect(denseMarks('\\[ ] '.repeat(100))).toBe(false);
     // An escaped closing bracket closes nothing, and is no stray either.
     expect(denseMarks('\\] '.repeat(MAX_BRACKETS + 1))).toBe(false);
+  });
+});
+
+// Red/blue audit of 14 December 2026, B3: the check written to stop quadratic documents read each
+// link's destination to the end of its line, so a line of `[a](` cost the square of its length.
+describe('the check itself stays linear', () => {
+  for (const [name, unit] of [
+    ['[a](', '[a]('],
+    ['[](', ']('.padStart(3, '[')],
+    ['x[a](y', 'x[a](y'],
+    ['](', ']('],
+  ] as const) {
+    test(
+      `a line of ${name} over and over`,
+      () => {
+        const { growth } = scaling(
+          (n) => unit.repeat(n),
+          (text) => denseMarks(text),
+          8000,
+        );
+        expect(growth).toBeLessThan(MAX_GROWTH);
+      },
+      SCALING_TIMEOUT,
+    );
+  }
+
+  test('a whole link with a long destination is still no unclosed title, and an unclosed title still is', () => {
+    expect(opensTitle(`[a](${'x'.repeat(5000)})`, 2)).toBe(false);
+    expect(opensTitle('[a](b "c', 2)).toBe(true);
+    expect(opensTitle("[a](<b> 'c", 2)).toBe(true);
   });
 });

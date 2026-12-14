@@ -484,11 +484,28 @@ describe('the pages', () => {
     return alias ? (themeTokens(name)[alias[1] as string] as string) : value;
   };
 
-  const PAGE_COLORS = ['paper', 'dark'] as const;
+  const PAGE_COLORS = ['paper', 'bright', 'soft', 'cream', 'dark'] as const;
+  /** The whites: the paper in another shade, with the paper's ink, focus ring, and marks. */
+  const WHITES = { bright: '#ffffff', soft: '#f7f5ef', cream: '#f3ecd9' } as const;
 
   /** The page, its type, and its focus ring, for a page colour in a theme. */
   function sheet(name: 'dark' | 'light', color: (typeof PAGE_COLORS)[number]) {
-    const own = color === 'paper' ? themeTokens(name) : block(':root[data-page-color="dark"]');
+    const theme = themeTokens(name);
+    const own =
+      color === 'paper'
+        ? theme
+        : color === 'dark'
+          ? block(':root[data-page-color="dark"]')
+          : // A white changes the sheet alone; the rest is the paper's.
+            { ...theme, ...block(`:root[data-page-color="${color}"]`) };
+    const value = own['--sheet'] as string;
+    const shade = /^var\((--paper-(?:bright|soft|cream))\)$/.exec(value);
+    if (shade)
+      return {
+        page: (new RegExp(`${shade[1]}:\\s*([^;]+);`).exec(tokensCss)?.[1] ?? '').trim(),
+        ink: resolve(name, own['--sheet-ink'] as string),
+        focus: resolve(name, own['--sheet-focus'] as string),
+      };
     return {
       page: resolve(name, own['--sheet'] as string),
       ink: resolve(name, own['--sheet-ink'] as string),
@@ -498,11 +515,15 @@ describe('the pages', () => {
 
   /** Show changes' colours on a page colour, with a palette, as `.on-sheet` gets them. */
   function marks(color: (typeof PAGE_COLORS)[number], palette: (typeof DIFF_COLORS)[number]) {
+    const light = {
+      'red-green': '.on-sheet',
+      'blue-orange': ':root[data-diff-colors="blue-orange"] .on-sheet',
+    };
     const selector = {
-      paper: {
-        'red-green': '.on-sheet',
-        'blue-orange': ':root[data-diff-colors="blue-orange"] .on-sheet',
-      },
+      paper: light,
+      bright: light,
+      soft: light,
+      cream: light,
       dark: {
         'red-green': ':root[data-page-color="dark"] .on-sheet',
         'blue-orange': ':root[data-page-color="dark"][data-diff-colors="blue-orange"] .on-sheet',
@@ -532,6 +553,16 @@ describe('the pages', () => {
     expect(own['--focus']).toBe('var(--sheet-focus)');
   });
 
+  test.each(THEMES)('the three more whites are the same shade in both themes (%s)', (name) => {
+    for (const [color, shade] of Object.entries(WHITES)) {
+      const { page, ink, focus } = sheet(name, color as keyof typeof WHITES);
+      expect(page, color).toBe(shade);
+      // The paper's ink and focus ring.
+      expect(ink, color).toBe('#1c1c1c');
+      expect(focus, color).toBe('#a06a00');
+    }
+  });
+
   test.each(THEMES)("Page colour Dark gives today's dark page (%s)", (name) => {
     expect(sheet(name, 'dark')).toMatchObject({ page: '#1b1e25', ink: '#e8eaee' });
     // The same page the dark theme drew before the paper.
@@ -545,7 +576,7 @@ describe('the pages', () => {
       // Paper is a light page and the dark page a dark one, in either theme: their marks are the
       // Changes view's light and dark values (compare/colors.ts).
       const values = marks(color, palette);
-      const want = DIFF_TOKENS[palette][color === 'paper' ? 'light' : 'dark'];
+      const want = DIFF_TOKENS[palette][color === 'dark' ? 'dark' : 'light'];
       for (const [token, value] of Object.entries(want))
         expect(values[token]?.toLowerCase(), `${token} (${palette}, ${color})`).toBe(value);
     },

@@ -13,6 +13,7 @@ import { wordsLabel } from '~/markdown/preview';
 import { useMarkdown } from '~/markdown/use-markdown';
 import { swatchOf } from '~/production/labels';
 import { useProduction } from '~/production/use-production';
+import { useSettings } from '~/settings/settings';
 import { historyOpen } from '~/snapshots/history';
 import { snapshotProblem } from '~/snapshots/use-snapshots';
 import { useSpell } from '~/spell/use-spell';
@@ -39,6 +40,12 @@ import { useStorageNotice } from '~/storage/storage-notice';
 // Below 640px the bar is hidden, but for what can't wait: the recovery copy's warning, an error,
 // a running sprint, and the Counts panel opened from the palette.
 const { element, kind, template } = useEditor();
+// Typewriter sounds, on or off: the same setting as Settings → Writing (off by default).
+const { settings, set: setSetting } = useSettings();
+const soundsOn = computed(() => settings.value.keySounds);
+function toggleSounds() {
+  setSetting('keySounds', !soundsOn.value);
+}
 const { project, ready, dirty: unsaved } = useScript();
 const saveKeys = formatKeys('Mod-s', isApple());
 const { count } = useProblems();
@@ -368,6 +375,24 @@ const urgent = computed(
         >
           {{ problemsLabel(count) }}
         </button>
+        <!-- Typewriter sounds, on or off (Settings has it too, and which sound: editor/key-sounds.ts).
+             Here and not in the Source's header, whose room is the element bar's. -->
+        <button
+          type="button"
+          class="sounds-button item"
+          aria-label="Typewriter sounds"
+          :title="soundsOn ? 'Typewriter sounds: on' : 'Typewriter sounds: off'"
+          :aria-pressed="soundsOn ? 'true' : 'false'"
+          data-item="sounds"
+          data-tour="sounds"
+          @click="toggleSounds"
+        >
+          <UIcon
+            :name="soundsOn ? 'i-lucide-volume-2' : 'i-lucide-volume-x'"
+            class="sounds-icon"
+            aria-hidden="true"
+          />
+        </button>
         <!-- The template, and its menu. -->
         <span class="wide-only template">
           <TemplateChip />
@@ -542,6 +567,23 @@ const urgent = computed(
 }
 .template {
   display: inline-flex;
+}
+/* Typewriter sounds: pressed is the accent's text colour, as the Source header's toggles are. */
+.sounds-button {
+  padding: 0 4px;
+}
+.sounds-button[aria-pressed='true'] {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.sounds-icon {
+  width: 14px;
+  height: 14px;
+}
+@media (forced-colors: active) {
+  .sounds-button[aria-pressed='true'] {
+    outline: 1px solid CanvasText;
+  }
 }
 /* The recovery copy's explanation opens above the whole bar, errors and all. */
 .status-bar {

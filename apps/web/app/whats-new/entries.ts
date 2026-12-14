@@ -45,6 +45,34 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   // An entry made before its release takes the next release's version, and the release sets its
   // date (a test lets an entry newer than the CHANGELOG's newest release wait for its section).
   {
+    id: 'v0.29.0-redblue-audit',
+    date: '2026-12-14',
+    version: '0.29.0',
+    kind: 'Security',
+    title: 'A third red/blue audit, and its fixes',
+    text: 'Five attackers found no way to run code from a file or the dictionary, or to reach the network from a page, and in five recorded writing sessions nothing left your browser. They did find that removing a thread could run two scenes into one, and small files that froze the Lanes, the Outline, or the Preview; each is fixed.',
+    link: { href: '/docs/privacy/', label: 'Privacy' },
+    banner: true,
+  },
+  {
+    id: 'v0.29.0-paper-whites',
+    date: '2026-12-14',
+    version: '0.29.0',
+    kind: 'New',
+    title: 'More whites for the page, and paper for Markdown',
+    text: 'Page colour in Settings has three more whites: Bright white, Soft white, and Cream. Preview paper, beside it, draws a Markdown document’s preview on a sheet in one of them, or on none, as before.',
+    link: { href: '/docs/#finding-your-way', label: 'Page colour and Preview paper' },
+  },
+  {
+    id: 'v0.29.0-electric-sound',
+    date: '2026-12-14',
+    version: '0.29.0',
+    kind: 'New',
+    title: 'An electric typewriter’s sound, and a button for it',
+    text: 'Typewriter sounds can now play Electric, a recording of an IBM buckling-spring keyboard, as well as Manual, with its bell: choose in Settings. A new speaker button in the bar along the bottom turns the sounds on and off, and they stay off unless you turn them on.',
+    link: { href: '/docs/#finding-your-way', label: 'Typewriter sounds' },
+  },
+  {
     id: 'v0.29.0-color-by-pacing',
     date: '2026-12-12',
     version: '0.29.0',

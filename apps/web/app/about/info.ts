@@ -39,12 +39,13 @@ export const ABOUT_LICENSE = 'Free and open source, under the MIT License.';
 
 /**
  * Who made Drafter, as the README credits him: About and the help pages' footer say "Made by
- * Christopher Schweda (cschweda) · metaincognita.com", each link opening in a new tab.
+ * Christopher Schweda (cschweda) · Metaincognita Workshop", each link opening in a new tab. The
+ * workshop is the maker's home for all his projects, linked from the foot of each (2026-12-14).
  */
 export const MAKER = {
   name: 'Christopher Schweda',
   handle: { label: 'cschweda', href: 'https://github.com/cschweda' },
-  site: { label: 'metaincognita.com', href: 'https://metaincognita.com' },
+  site: { label: 'Metaincognita Workshop', href: 'https://metaincognita.com' },
 } as const;
 
 /** The trademark line About shows (the README's License section says the same). */

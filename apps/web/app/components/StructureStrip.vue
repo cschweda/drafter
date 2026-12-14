@@ -157,8 +157,7 @@ const rows = computed(() => {
       const mode = by.value;
       const bands =
         keys && mode !== 'scene'
-          ? bandsOf(keys, mode, threads.info.value)
-              .slice(0, MAX_BANDS)
+          ? bandsOf(keys.slice(0, MAX_BANDS), mode, threads.info.value)
               .map((band) => ({
                 key: band.key,
                 style: { background: tint(band.token), boxShadow: `inset 4px 0 0 ${band.token}` },

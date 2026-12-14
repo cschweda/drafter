@@ -14,6 +14,8 @@ export function topSections(index: SceneIndex): Section[] {
   if (top.length > 0) return top;
   const named = index.sections.filter((s) => ACT_HEADING.test(s.title.trim()));
   if (named.length === 0) return [];
-  const depth = Math.min(...named.map((s) => s.depth));
+  // A loop, not a spread: 130,000 act headings overflowed the call stack (red/blue audit of 14
+  // December 2026, B10).
+  const depth = named.reduce((least, s) => Math.min(least, s.depth), Number.POSITIVE_INFINITY);
   return named.filter((s) => s.depth === depth);
 }

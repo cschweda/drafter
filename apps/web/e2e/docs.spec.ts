@@ -120,11 +120,11 @@ test.describe('without JavaScript', () => {
       await page.goto(path);
       const foot = page.getByRole('contentinfo');
       await expect(foot, path).toHaveText(
-        'Made by Christopher Schweda (cschweda) · metaincognita.com',
+        'Made by Christopher Schweda (cschweda) · Metaincognita Workshop',
       );
       for (const [name, href] of [
         ['cschweda', 'https://github.com/cschweda'],
-        ['metaincognita.com', 'https://metaincognita.com'],
+        ['Metaincognita Workshop', 'https://metaincognita.com'],
       ]) {
         const link = foot.getByRole('link', { name, exact: true });
         await expect(link, path).toHaveAttribute('href', href as string);

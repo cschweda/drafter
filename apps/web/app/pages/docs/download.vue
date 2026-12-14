@@ -150,7 +150,8 @@ onMounted(() => {
       A few seconds after it starts, the desktop app asks GitHub once whether there’s a new version.
       It never installs or restarts by itself: it says a new version is ready, or available, and
       waits for you. Turn off <strong>Check for updates</strong> in Settings and it makes no network
-      request at all, unless you choose <strong>Help → Check for updates…</strong>. See
+      request at all, unless you choose <strong>Help → Check for updates…</strong> or download the
+      dictionary for Definitions. See
       <a href="/docs/privacy/#updates">Privacy</a>.
     </p>
 

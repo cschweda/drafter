@@ -34,6 +34,7 @@ describe('settings', () => {
       sourceContrast: 90,
       scriptContrast: 90,
       keySounds: false,
+      keySound: 'electric',
       cardSize: 'medium',
       spellLanguage: 'en-US',
       spellNotes: false,
@@ -49,6 +50,7 @@ describe('settings', () => {
       diffLayout: 'unified',
       gridAsList: false,
       pageColor: 'paper',
+      previewPaper: 'none',
       writingMode: 'fountain',
       classicHintSeen: false,
     });
@@ -135,7 +137,7 @@ describe('settings', () => {
       lineNumbers: true,
     });
     expect(store.settings.value.pageColor).toBe('paper');
-    expect(PAGE_COLORS).toEqual(['paper', 'dark']);
+    expect(PAGE_COLORS).toEqual(['paper', 'bright', 'soft', 'cream', 'dark']);
   });
 
   test('the structure strip is off by default, and a stored true is kept', async () => {
@@ -236,6 +238,26 @@ describe('settings', () => {
       lineNumbers: true,
       spellcheck: false,
     });
+  });
+
+  // Red/blue audit of 14 December 2026, A1: `Object.hasOwn` reads ['pageColor'] as 'pageColor', so
+  // such a row passed as a setting, was held only to "a boolean", and sorted after the real row.
+  test('ignores a row whose key is a list naming a setting', async () => {
+    await db.settings.clear();
+    await db.settings.bulkPut([
+      { key: 'textSize', value: 1.3 },
+      { key: ['textSize'], value: true },
+      { key: ['pageColor'], value: true },
+      { key: ['personalDictionary'], value: true },
+      { key: ['keySound'], value: false },
+    ] as never);
+    const { settings, ready } = createSettings();
+    await ready;
+    expect(settings.value.textSize).toBe(1.3);
+    expect(settings.value.pageColor).toBe(DEFAULT_SETTINGS.pageColor);
+    expect(settings.value.personalDictionary).toEqual(DEFAULT_SETTINGS.personalDictionary);
+    expect(settings.value.keySound).toBe(DEFAULT_SETTINGS.keySound);
+    await db.settings.clear();
   });
 
   test('ignores an unknown or malformed value', async () => {

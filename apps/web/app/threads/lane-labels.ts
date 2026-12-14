@@ -37,10 +37,20 @@ function headingOf(u: LaneUnit, noun: Noun): string {
 export const unitTitle = (u: LaneUnit, noun: Noun): string =>
   noun === 'scene' ? `Scene ${u.label}, ${headingOf(u, noun)}` : u.heading;
 
+/** How many of a unit's threads its name says before "and N more". */
+export const SPOKEN_THREADS = 12;
+
 /** "thread A", "threads A and C", "no thread"; "…, from its chapter" when inherited. */
 export function threadsPhrase(u: LaneUnit): string {
   if (u.threads.length === 0) return 'no thread';
-  const said = `${u.threads.length === 1 ? 'thread' : 'threads'} ${andList(u.threads)}`;
+  // Twelve are named (what Drafter writes at most) and the rest counted: a block for every thread
+  // each naming every thread was the square of them (red/blue audit of 14 December 2026, B1).
+  const more = u.threads.length - SPOKEN_THREADS;
+  const named =
+    more > 0
+      ? `${u.threads.slice(0, SPOKEN_THREADS).join(', ')}, and ${more} more`
+      : andList(u.threads);
+  const said = `${u.threads.length === 1 ? 'thread' : 'threads'} ${named}`;
   return u.inherited ? `${said}, from its chapter` : said;
 }
 

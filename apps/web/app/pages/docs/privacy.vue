@@ -165,7 +165,7 @@ const SUPPORT_PROVIDERS = SUPPORT_ROUTES.sponsor ? 'Ko-fi and GitHub' : 'Ko-fi';
         and a fingerprint of its wording) in a second IndexedDB database, <code>drafter-cache</code>;
         removing the script removes its notes there too. The stats are, for each day you write, the time
         you spent editing the script and how many words and pages it grew; nothing about what you
-        typed, and nothing for a sample. Removing a script removes them. The theme you chose, whether you have seen the tour, and which
+        typed, and nothing for a sample. Removing a script removes them. The theme you chose, whether you have seen the tour and the notice about storage, and which
         What’s new notes you have seen are in the browser’s localStorage, a small store for a website’s own notes. So, for a moment while a
         page closes, is any text not yet written to the autosave; the next visit moves it there.
         None of it is a cookie, and none of it leaves this device.
@@ -246,7 +246,8 @@ const SUPPORT_PROVIDERS = SUPPORT_ROUTES.sponsor ? 'Ko-fi and GitHub' : 'Ko-fi';
       the app built on a Mac, which offers a link to the release page) and waits for your choice. Turn off
       <strong>Check for updates</strong> in Settings and it makes no network request at all, unless
       you choose <strong>Help → Check for Updates…</strong>, which makes the same requests once, then
-      and there.
+      and there, or choose to download the 1913 Webster’s for Definitions, which fetches that one
+      file from GitHub once.
     </p>
 
     <h2 id="definitions">Definitions: the Webster’s 1913 dictionary</h2>
@@ -294,7 +295,7 @@ const SUPPORT_PROVIDERS = SUPPORT_ROUTES.sponsor ? 'Ko-fi and GitHub' : 'Ko-fi';
     <p>
       Your notes and the boneyard are left out unless you ask for them, and every answer says how
       many it left out. Never handed over, whatever you ask: Drafter’s own data at the end of a
-      script, your title page’s Contact, anything from Drafter’s storage in your browser, and the
+      script (but for the name you gave a thread, which comes with your notes when you ask for them), your title page’s Contact, anything from Drafter’s storage in your browser, and the
       text of a file Claude didn’t ask about. What each of its tools can return:
     </p>
     <div
@@ -325,13 +326,13 @@ const SUPPORT_PROVIDERS = SUPPORT_ROUTES.sponsor ? 'Ko-fi and GitHub' : 'Ko-fi';
           <tr>
             <th scope="row">Script overview</th>
             <td>Headings, synopses, and the title page (never the Contact)</td>
-            <td>A count of to-dos; their text only if you ask</td>
+            <td>A count of to-dos; their text, and each scene’s threads, only if you ask</td>
             <td>Numbers from Drafter</td>
           </tr>
           <tr>
             <th scope="row">Read a scene</th>
             <td>The scenes asked for</td>
-            <td>Only if you ask</td>
+            <td>Only if you ask (a scene’s threads among them)</td>
             <td></td>
           </tr>
           <tr>

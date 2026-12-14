@@ -42,6 +42,8 @@ export interface Settings {
   scriptContrast: number;
   /** A typewriter's key clack and carriage bell as you type in the Source (editor/key-sounds.ts); off by default. */
   keySounds: boolean;
+  /** Which sound Typewriter sounds makes: Electric, a recorded buckling-spring keyboard, by default (decided 2026-12-14), or Manual, the clack and bell. */
+  keySound: KeySound;
   /** How big the Cards tab draws its cards, chosen on its slim bar; medium by default (Phase 2 design §7). */
   cardSize: CardSize;
   /** The spellcheck's dictionary: US English by default (Plan D, Call 8). */
@@ -76,6 +78,11 @@ export interface Settings {
    * print, the PDF, or an export.
    */
   pageColor: PageColor;
+  /**
+   * A Markdown document's preview on a sheet of paper, in one of Page colour's whites, or on none:
+   * the theme's own page, the default (decided 2026-12-14). On screen only, as Page colour is.
+   */
+  previewPaper: PreviewPaper;
   /** How the script is typed: Fountain's marks, by default, or Classic Mode's Enter and Tab (Classic Mode design §3.1). One for the app, never in the file. */
   writingMode: WritingMode;
   /** Classic Mode's first-run hint has been dismissed (Classic Mode design §9.3). */
@@ -93,9 +100,17 @@ export const OUTLINE_VIEWS: readonly OutlineView[] = ['tree', 'lanes'];
 export const COMPARE_VIEWS: readonly CompareView[] = ['changes', 'pages'];
 export const DIFF_LAYOUTS: readonly DiffLayout[] = ['unified', 'split'];
 
-export type PageColor = 'paper' | 'dark';
-/** The page colours, as Settings lists them. */
-export const PAGE_COLORS: readonly PageColor[] = ['paper', 'dark'];
+export type KeySound = 'electric' | 'manual';
+/** The typewriter sounds, as Settings lists them. */
+export const KEY_SOUNDS: readonly KeySound[] = ['electric', 'manual'];
+
+export type PageColor = 'paper' | 'bright' | 'soft' | 'cream' | 'dark';
+/** The page colours, as Settings lists them: paper and three more whites, then the dark page. */
+export const PAGE_COLORS: readonly PageColor[] = ['paper', 'bright', 'soft', 'cream', 'dark'];
+
+export type PreviewPaper = 'none' | 'paper' | 'bright' | 'soft' | 'cream';
+/** What a Markdown document's preview is drawn on: the theme's own page, or a sheet in one of the whites. */
+export const PREVIEW_PAPERS: readonly PreviewPaper[] = ['none', 'paper', 'bright', 'soft', 'cream'];
 
 export type CardSize = 'small' | 'medium' | 'large';
 /** The card sizes, smallest first. */
@@ -118,6 +133,7 @@ export const DEFAULT_SETTINGS: Settings = {
   sourceContrast: CONTRAST_DEFAULT,
   scriptContrast: CONTRAST_DEFAULT,
   keySounds: false,
+  keySound: 'electric',
   cardSize: 'medium',
   spellLanguage: 'en-US',
   spellNotes: false,
@@ -133,6 +149,7 @@ export const DEFAULT_SETTINGS: Settings = {
   diffLayout: 'unified',
   gridAsList: false,
   pageColor: 'paper',
+  previewPaper: 'none',
   writingMode: 'fountain',
   classicHintSeen: false,
 };
@@ -140,14 +157,22 @@ export const DEFAULT_SETTINGS: Settings = {
 /** The text sizes the dialog offers, as multiples of the normal size. */
 export const TEXT_SIZES: readonly number[] = [0.9, 1, 1.15, 1.3, 1.5];
 
-function isKey(key: string): key is keyof Settings {
-  return Object.hasOwn(DEFAULT_SETTINGS, key);
+/**
+ * Whether `key` names a setting. A stored row's key may be anything IndexedDB can hold, and
+ * `Object.hasOwn` reads a one-item list as its item: a row keyed `['pageColor']` passed, matched no
+ * setting's own check, was held to "a boolean", sorted after the real row, and so set any setting
+ * to true or false on every load, whatever Settings then saved (red/blue audit of 14 December
+ * 2026, A1). A key is a string.
+ */
+function isKey(key: unknown): key is keyof Settings {
+  return typeof key === 'string' && Object.hasOwn(DEFAULT_SETTINGS, key);
 }
 
 /** Whether `value` is one `key` can hold: a stored row from an older or damaged table may not be. */
 function isValid(key: keyof Settings, value: unknown): boolean {
   if (key === 'textSize') return typeof value === 'number' && TEXT_SIZES.includes(value);
   if (key === 'sourceContrast' || key === 'scriptContrast') return isContrast(value);
+  if (key === 'keySound') return (KEY_SOUNDS as readonly unknown[]).includes(value);
   if (key === 'cardSize') return (CARD_SIZES as readonly unknown[]).includes(value);
   if (key === 'outlineView') return (OUTLINE_VIEWS as readonly unknown[]).includes(value);
   if (key === 'stripColorBy') return (STRIP_COLOR_BYS as readonly unknown[]).includes(value);
@@ -156,6 +181,7 @@ function isValid(key: keyof Settings, value: unknown): boolean {
   if (key === 'diffColors') return (DIFF_COLORS as readonly unknown[]).includes(value);
   if (key === 'compareView') return (COMPARE_VIEWS as readonly unknown[]).includes(value);
   if (key === 'pageColor') return (PAGE_COLORS as readonly unknown[]).includes(value);
+  if (key === 'previewPaper') return (PREVIEW_PAPERS as readonly unknown[]).includes(value);
   if (key === 'writingMode') return (WRITING_MODES as readonly unknown[]).includes(value);
   if (key === 'diffLayout') return (DIFF_LAYOUTS as readonly unknown[]).includes(value);
   if (key === 'spellLanguage') return (SPELL_LANGUAGES as readonly unknown[]).includes(value);

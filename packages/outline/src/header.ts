@@ -9,6 +9,7 @@ import {
   isLineBreak,
   lineBreakOf,
   type NoteEntry,
+  normalizeLabel,
   noteEntries,
   readNote,
   removeLine,
@@ -292,6 +293,9 @@ function headerThreads(doc: Doc, scene: Scene) {
 function setThreadField(doc: Doc, scene: Scene, value: string, everywhere = false): TextChange[] {
   const body = safeBody(value);
   const note = body === '' ? '' : fieldNote('thread', value);
+  // Each note goes in a pass of its own, with a parse: thousands in one scene took minutes
+  // (red/blue audit of 14 December 2026, B5). No scene Drafter wrote has more than a few.
+  if (threadNotesIn(doc, scene.span) > MAX_THREAD_NOTES) return [];
   let cur = doc;
   let to = scene.span.to;
   const view = () => rescan(cur, scene, { from: scene.span.from, to });
@@ -361,8 +365,55 @@ function setThreadField(doc: Doc, scene: Scene, value: string, everywhere = fals
       if (!apply(remove(last))) return [];
     }
   }
+  // The last word (red/blue audit of 14 December 2026, B2 and B6): the scene must now read as in
+  // exactly the threads asked for, and no heading may have come or gone. A note over two lines at
+  // the head of a paragraph, or a heading with a stray `[[`, took the tags with it and said done.
+  if (everywhere && !reads(doc, cur, scene, to, body, value)) return [];
   const change = smallest(doc.source, { from: 0, to: doc.source.length, insert: cur.source });
   return change ? [change] : [];
+}
+
+/** The most Thread and Storyline notes one scene may hold for its threads to be rewritten. */
+const MAX_THREAD_NOTES = 64;
+
+/** How many Thread and Storyline field notes start within `span`. */
+function threadNotesIn(doc: Doc, span: Span): number {
+  let count = 0;
+  for (const region of doc.regions) {
+    if (region.kind !== 'note' || region.span.from < span.from || region.span.from >= span.to)
+      continue;
+    if (
+      /^\[\[\s*(thread|storyline)\s*:/i.test(
+        doc.source.slice(region.span.from, region.span.from + 40),
+      )
+    )
+      count++;
+  }
+  return count;
+}
+
+const headings = (doc: Doc) =>
+  doc.blocks.reduce((n, b) => n + (b.kind === 'scene_heading' ? 1 : 0), 0);
+
+/** Whether `after` has the scene in the threads `value` names, and as many headings as `before`. */
+function reads(
+  before: Doc,
+  after: Doc,
+  scene: Scene,
+  to: number,
+  body: string,
+  value: string,
+): boolean {
+  if (headings(after) !== headings(before)) return false;
+  const wanted: string[] = [];
+  for (const part of value.split(',')) {
+    const key = normalizeLabel(part.trim());
+    if (part.trim() !== '' && !wanted.includes(key)) wanted.push(key);
+  }
+  const got = rescan(after, scene, { from: scene.span.from, to }).threads.map(normalizeLabel);
+  if (got.length !== wanted.length) return false;
+  // A label the note had to be written differently for (a `]]` in it) is held to its count alone.
+  return body !== value.trim() || got.every((key, i) => key === wanted[i]);
 }
 
 /**

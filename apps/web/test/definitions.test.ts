@@ -217,3 +217,31 @@ describe('the spelling menu', () => {
     expect(ran).toEqual(['musick']);
   });
 });
+
+// Red/blue audit of 14 December 2026, C1 and C2.
+describe('a word that is no word, and a word the dictionary can’t read', () => {
+  test('a long run of figures between two letters is refused before any pattern reads it', () => {
+    const token = `a${'1'.repeat(400_000)}a`;
+    const began = performance.now();
+    expect(lookupWord(token)).toBeNull();
+    const state = EditorState.create({ doc: token, selection: EditorSelection.single(5) });
+    expect(wordToLookUp(state)).toBeNull();
+    // Unfixed, this length took over a minute; refused at once, it takes no time to speak of.
+    expect(performance.now() - began).toBeLessThan(500);
+    // A word of ordinary length with marks round it is still read.
+    expect(lookupWord(`  “${'a'.repeat(60)},”  `)).toBe('a'.repeat(60));
+  });
+
+  test('one word the lookup throws on is that word’s failure, and the next word is answered', async () => {
+    const worker = createDefinitionsWorker(async () => gz);
+    // w1913 0.2.0 reads "constructor" off Object's prototype and throws.
+    expect(await worker.handle({ type: 'lookup', seq: 1, word: 'constructor' })).toEqual({
+      type: 'word-failed',
+      seq: 1,
+    });
+    expect(await worker.handle({ type: 'lookup', seq: 2, word: 'walked' })).toMatchObject({
+      type: 'result',
+      result: { headword: 'Walk' },
+    });
+  });
+});

@@ -48,3 +48,12 @@ describe('chipsOf', () => {
     expect(chipsOf(undefined, all)).toEqual([]);
   });
 });
+
+// Red/blue audit of 14 December 2026, B4: a new list for each row with no thread redrew every row.
+describe('rows with no thread', () => {
+  test('share one empty list, so nothing about them changes between draws', () => {
+    const none = chipsOf([], []);
+    expect(chipsOf(undefined, [info('A', null, 'red')])).toBe(none);
+    expect(chipsOf([], [info('B', null, 'blue')])).toBe(none);
+  });
+});

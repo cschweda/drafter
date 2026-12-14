@@ -109,10 +109,12 @@ test.describe('About Drafter', () => {
       'Drafter™ and the Drafter logo are trademarks of Christopher Schweda.',
     );
     const credit = dialog.locator('[data-made-by]');
-    await expect(credit).toHaveText('Made by Christopher Schweda (cschweda) · metaincognita.com');
+    await expect(credit).toHaveText(
+      'Made by Christopher Schweda (cschweda) · Metaincognita Workshop',
+    );
     for (const [name, href] of [
       ['cschweda', 'https://github.com/cschweda'],
-      ['metaincognita.com', 'https://metaincognita.com'],
+      ['Metaincognita Workshop', 'https://metaincognita.com'],
     ]) {
       const link = credit.getByRole('link', { name, exact: true });
       await expect(link).toHaveAttribute('href', href as string);

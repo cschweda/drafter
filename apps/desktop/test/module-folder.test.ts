@@ -163,6 +163,19 @@ describe('manifestProblem', () => {
       [{ ...MANIFEST, name: '\u202eDrafter' }, /can’t be seen/],
       [{ ...MANIFEST, name: 'Dra\u00adfter' }, /can’t be seen/],
       [{ ...MANIFEST, name: 'Tidy\n\nDrafter' }, /can’t be seen/],
+      // Every format character, not a list of them (red/blue audit, 2026-12-14, C3): tag
+      // characters, the Mongolian vowel separator, deprecated format marks, and the rest.
+      [{ ...MANIFEST, name: 'Dra\u{e0061}fter' }, /can’t be seen/],
+      [{ ...MANIFEST, name: 'Dra\u{e007f}fter Security' }, /can’t be seen/],
+      [{ ...MANIFEST, name: 'Dra\u{e0001}fter Update' }, /can’t be seen/],
+      [{ ...MANIFEST, name: 'Dra\u180efter' }, /can’t be seen/],
+      [{ ...MANIFEST, name: 'Dra\u206after' }, /can’t be seen/],
+      [{ ...MANIFEST, name: 'Dra\ufff9fter' }, /can’t be seen/],
+      [{ ...MANIFEST, name: 'Dra\u{1d173}fter' }, /can’t be seen/],
+      [{ ...MANIFEST, name: 'Dra\u{1bca0}fter' }, /can’t be seen/],
+      [{ ...MANIFEST, name: 'Dra\u2800fter' }, /can’t be seen/],
+      [{ ...MANIFEST, name: 'Dra\ue000fter' }, /can’t be seen/],
+      [{ ...MANIFEST, description: 'Counts words.\u{e0061}' }, /description holds a character/],
       [{ ...MANIFEST, name: 'Dr\u0430fter' }, /mixes two alphabets/],
       [{ ...MANIFEST, name: '\u13a0rafter' }, /mixes two alphabets/],
       [

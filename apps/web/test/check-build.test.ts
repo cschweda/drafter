@@ -198,6 +198,7 @@ describe('checking the service worker’s precache', () => {
       'licenses/modelcontextprotocol-server.txt',
       'licenses/zod.txt',
       'licenses/w1913.txt',
+      'licenses/kbsim.txt',
       'fonts/courier-prime/OFL.txt',
       'fonts/inter-tight/OFL.txt',
       'fonts/anton/OFL.txt',
@@ -287,7 +288,9 @@ describe('checking the files the build must have', () => {
     expect(REQUIRED_FILES).toContain('licenses/zod.txt');
     // Definitions' reader's licence (definitions design §7.7).
     expect(REQUIRED_FILES).toContain('licenses/w1913.txt');
-    expect(REQUIRED_FILES).toHaveLength(28);
+    // The Electric typewriter sound's recordings' licence.
+    expect(REQUIRED_FILES).toContain('licenses/kbsim.txt');
+    expect(REQUIRED_FILES).toHaveLength(29);
   });
 
   test('passes when every one is there', async () => {
