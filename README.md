@@ -18,7 +18,7 @@
 **[Write now at drafter.dev](https://drafter.dev)** · **[Download](https://drafter.dev/docs/download/)** · **[What is Drafter?](https://drafter.dev/docs/what-is-drafter/)** · **[What's new](https://drafter.dev/docs/whats-new/)**
 
 > [!NOTE]
-> **Status: v0.28.0.** The web app and the desktop apps for Windows and Linux are ready to use. v0.28.0, the first release after a freeze on features, renames the story map the **Story Atlas**, moves "Unsaved" to the status bar so nothing in the top bar moves, adds a quiet **Support Drafter** page, and brings the fixes from a **second red/blue audit**. v0.27.4 made **Save say where it went, and brought a script back from Final Draft**, v0.27.3 **kept the cursor where you left it**, v0.27.2 made **a page end where a sentence does**, and v0.27.0 brought **Production**, free. See the [roadmap](#roadmap).
+> **Status: v0.29.0.** The web app and the desktop apps for Windows and Linux are ready to use. v0.29.0 brings **Threads** (a plot thread's scenes seen as lanes), **Definitions** (the 1913 Webster's, on your device), the strip's **Color by** and **pacing** in the Stats tab, an **Electric typewriter sound**, more whites for the page, and the fixes from a **third red/blue audit**. v0.28.0 renamed the story map the **Story Atlas** and added a quiet **Support Drafter** page, v0.27.4 made **Save say where it went, and brought a script back from Final Draft**, v0.27.3 **kept the cursor where you left it**, v0.27.2 made **a page end where a sentence does**, and v0.27.0 brought **Production**, free. See the [roadmap](#roadmap).
 
 ## Contents
 
@@ -81,8 +81,8 @@ Writers worry, rightly, about a script getting out before it's ready. Drafter is
 - **Fountain or Classic.** Type Fountain's marks, or switch to **Classic Mode**: Enter and Tab move from element to element, names and places fill themselves in, headings and names capitalise themselves, and the left side looks like a script with the marks hidden. The file is plain Fountain either way, and one click in the top bar switches. [How it works](https://drafter.dev/docs/classic-mode/).
 - **Novel.** Draft a book in plain Markdown: `#` for a chapter, `##` or `***` for a section, `# Part One` for a part. The Outline and Cards show every chapter and section with its words, a status (To do, Draft, Revised, Done), a synopsis, and a word target; Alt+arrow keys or a drag reorders them. **Focus** shows one chapter or section at a time, and the file stays Markdown any app opens. **Export → Manuscript (PDF)…** or **(Word)…** makes the standard manuscript an agent or editor expects, after a short box for the title page's details. [How it works](https://drafter.dev/docs/novel/).
 - **Shape the story.** **Outline** (scenes and sections as a tree, with synopses, colors, running times, and a treatment export) and **Cards**, both rearranged by drag or keys. **Notes**, with categories, readers' names, and open or resolved status. Scene goals, setups and payoffs, and the **Structure strip**, a band of blocks above the panes to click and go.
-- **Threads.** Tag the scenes (or a novel's chapters) each plot thread is in, give a thread a name and a color, and see every thread as a lane along the whole work, with a table and a phone list. In the file it is a `[[Thread: Heist, Mara]]` note. Built, and coming in v0.29.0. [Help](https://drafter.dev/docs/threads/).
-- **Color by and pacing.** Color the Structure strip's scenes by inside or outside, day or night, or thread, with a legend in words; and see the script's rhythm in the Stats tab, with each scene's length along the pages, the share of each page that is dialogue, and guides for three acts, five acts, or your own. Built, and coming in v0.29.0. [Help](https://drafter.dev/docs/#color-by).
+- **Threads.** Tag the scenes (or a novel's chapters) each plot thread is in, give a thread a name and a color, and see every thread as a lane along the whole work, with a table and a phone list. In the file it is a `[[Thread: Heist, Mara]]` note. New in v0.29.0. [Help](https://drafter.dev/docs/threads/).
+- **Color by and pacing.** Color the Structure strip's scenes by inside or outside, day or night, or thread, with a legend in words; and see the script's rhythm in the Stats tab, with each scene's length along the pages, the share of each page that is dialogue, and guides for three acts, five acts, or your own. New in v0.29.0. [Help](https://drafter.dev/docs/#color-by).
 - **Look back.** **History**, with every version restorable in one undo. **Compare**, with a GitHub-style view of what changed. **Show changes**, marked on the pages, and the history of one scene.
 - **Drafts and Cuts.** Start a new draft when you choose: Draft 01, Draft 02, each kept for good with an ID of its own, to read, compare, or restore, and **Draft by draft** to see how the work changed. **Cuts** keeps everything you cut, a scene, a speech, or a paragraph, to browse for ideas, copy, or put back. Both sit as plain files beside your script.
 - **Story Atlas.** One dark page that answers "What are you writing?" in pictures, to send to anyone: the story's shape, its people, and every scene so far, with a few lines of dialogue and what is still to write. It opens on a phone, runs no code, and never includes your notes.
@@ -184,7 +184,7 @@ Every audit of Drafter, newest first. The newest is in full; each earlier one is
 
 Drafter holds your script, so its tests guard two promises above all: **a change to the app never loses or alters a word you wrote, and a file you open can only be read, never do anything.** They check this by using Drafter the way you would, thousands of times over, before any change is kept.
 
-**What runs.** As of v0.28.0, there are **9,129 unit and property tests** (in 24 packages, the web app, and the desktop app), **1,495 browser tests**, each run in five browser setups (7,475 runs), 141 end-to-end tests of the desktop app, and **296 trap documents** with 1,386 checks:
+**What runs.** As of v0.29.0, there are **9,408 unit and property tests** (in 24 packages, the web app, and the desktop app), **1,574 browser tests**, each run in five browser setups (7,870 runs), 141 end-to-end tests of the desktop app, and **298 trap documents** with 1,397 checks:
 
 - **Unit tests** check each piece on its own: the Fountain parser, the page layout, the PDF, every import and export, saving, drafts, and the editor's keys.
 - **Property tests** generate thousands of random scripts and check rules that must hold for every one of them, not just for the examples someone thought of. For instance, a script read and written back comes out the same, and Classic Mode never writes anything you couldn't have typed by hand.
@@ -333,14 +333,14 @@ drafter convert ~/Scripts                          # every .fdx, .highland, and 
 - **The cursor stays where you left it** (v0.27.3): it no longer jumps to the top of the script when the palette or a dialog closes on a busy page; a dialog reopened at once opens, and focus comes back after the tour.
 - **Save says where it went, and a script comes back from Final Draft** (v0.27.4): saving moves nothing in the top bar, the status bar names the file, Safari and Firefox ask for a name on the first Save, and sections, synopses, notes, and the title page survive a trip through Final Draft.
 - **The Story Atlas, a quiet tip jar, and a second red/blue audit** (v0.28.0): the story map renamed the Story Atlas, "Unsaved" in the status bar, a Support Drafter page that never asks, and the fixes from an audit by five attackers and a second team that checked their fixes.
+- **Threads, Definitions, Color by and pacing, a typewriter you can hear, and a third red/blue audit** (v0.29.0): a plot thread's scenes seen as lanes along the whole script or novel; a word looked up in the 1913 Webster's; the strip colored by place, time, or thread, and the script's rhythm in the Stats tab; an Electric typewriter sound and three more whites for the page; and the fixes from an audit by five attackers.
 
 **Next:**
 
-- **v0.29.0**, built and coming with four things: **Threads** (tag the scenes each plot thread is in, and see them as lanes along the whole script or novel), **Definitions** (look a word up in the 1913 Webster's), the strip's **Color by**, and **pacing** in the Stats tab. After it, the Workbook.
+- The **Workbook** (v0.30.0): a story bible and scene cards, with your pasted, synced, and spoken notes.
 
 **Later:**
 
-- The **Workbook** (v0.30.0): a story bible and scene cards, with your pasted, synced, and spoken notes.
 - An optional one-file `.drafter` project (v0.31.0, open spec).
 - Reader notes with no account, and the Reference tab (v0.32.0 and v0.33.0).
 - A signed Mac download, **PDF import**, **real-time co-writing** (free, end-to-end encrypted, no account), and testing with NVDA and VoiceOver, last of all.
