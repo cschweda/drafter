@@ -398,7 +398,6 @@ From the [privacy audit](privacy-audit-2026-11-03.md); finding 1 and the rest we
 
 From the [red/blue team audit](redblue-audit-2026-12-14.md); everything else it found is fixed.
 
-- **Time the Outline after B4's fix.** With the Outline open, a key typed in a script of 8,000 short scenes stalled the page 10 to 14 seconds. The fix (one empty chip list, threads keyed once, the list kept when unchanged, no chips component on a row without threads) is in code with a unit test on the shared list, and the stall itself has not been measured since. If rows still redraw, the Outline needs to draw only the rows in view.
 - **A novel's thread rename is quadratic in passages (B9):** 9 seconds at 8,000. `withNode` in `packages/novel/src/threads.ts` copies every node for each passage; build the map once per edit.
 - **29 advisories in build-time tools (D3)**, none critical, none shipped: `tar` (needs 8.x; electron-builder, node-gyp, and node-pre-gyp ask for 7), `glob`, and `minimatch` (majors the tools bringing them in don't yet ask for). Look again when electron-builder or Nitro moves.
 - **The desktop workflow fails on `main` (D4):** the shell's end-to-end tests, on Linux, Windows, and macOS, on 30 November and 13 December. It blocks a release.
