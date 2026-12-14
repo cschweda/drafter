@@ -74,7 +74,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: 'v0.29.0-color-by-pacing',
-    date: '2026-12-12',
+    date: '2026-12-14',
     version: '0.29.0',
     kind: 'New',
     title: 'Color the strip, and see the script’s pacing',
@@ -83,7 +83,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: 'v0.29.0-definitions',
-    date: '2026-11-27',
+    date: '2026-12-14',
     version: '0.29.0',
     kind: 'New',
     title: 'Definitions: look a word up in the 1913 Webster’s',
@@ -92,7 +92,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: 'v0.29.0-threads',
-    date: '2026-11-26',
+    date: '2026-12-14',
     version: '0.29.0',
     kind: 'New',
     title: 'Threads: see which scenes each plot thread is in',

@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.29.0] - 2026-12-14
+
+**Threads, Definitions, Color by and pacing, a typewriter you can hear, and a third red/blue audit.** **Threads** tag the scenes (or a novel's chapters) each plot thread is in and show every thread as a lane along the whole work. **Definitions** looks a word up in the 1913 Webster's, on your device, after a download you ask for. The Structure strip's **Color by** shows inside and outside, day and night, or threads, and the Stats tab shows the script's **pacing**. Typewriter sounds gain an **Electric** sound, recordings of an IBM buckling-spring keyboard, with a speaker button in the status bar; sounds stay off until you turn them on. The page comes in three more whites, and a Markdown preview can sit on paper. And a third red/blue audit, with five attackers, found no way to run code from a file or the dictionary, or to reach the network from a page; it found that removing a thread could run two scenes into one, and small files that froze the Lanes, the Outline, or the Preview, and those are fixed.
+
 ### Added
 
 - **More whites for the page, and paper for a Markdown preview.** Settings → General → **Page colour** has three more whites beside Paper and Dark: **Bright white** (`#ffffff`), **Soft white** (`#f7f5ef`), and **Cream** (`#f3ecd9`), each the same in the light and the dark theme. Paper is as it was, and still the default. A new **Preview paper** beside it draws a Markdown document's preview on a sheet in one of those whites, with dark type whatever the theme; **No paper**, the default, is the preview as it was, following the theme. The question "Make this a Markdown document?" shows the same choice. Both are for the screen alone: printing, the PDF, and every export are unchanged. The script's type, Show changes' marks, and the focus ring keep at least 4.5:1 (3:1 for the ring) on every white, and the tests check each. Color stays what it means in a script, a revision's pages: there is no free choice of page color.
@@ -1613,7 +1617,8 @@ It also includes Phase 0's engine and command line, and the editor packages behi
 - `drafter` (the CLI) prints control characters from scripts, templates, and file names as visible `\u001b`-style escapes, so a hostile file can't send escape sequences to the terminal through a warning or diagnostic, and it won't write a PDF's bytes to a terminal. Fixed-width text output turns C1 control characters into spaces, as it already did C0.
 - `@drafter/templates` now validates a template with any number of roles in linear time, and always reports its problems as a `TemplateError`. A template with 200,000 roles took 15 seconds to reject, and one with enough problems overflowed the call stack with a `RangeError` instead.
 
-[Unreleased]: https://github.com/cschweda/drafter/compare/v0.28.0...HEAD
+[Unreleased]: https://github.com/cschweda/drafter/compare/v0.29.0...HEAD
+[0.29.0]: https://github.com/cschweda/drafter/compare/v0.28.0...v0.29.0
 [0.28.0]: https://github.com/cschweda/drafter/compare/v0.27.4...v0.28.0
 [0.27.4]: https://github.com/cschweda/drafter/compare/v0.27.3...v0.27.4
 [0.27.3]: https://github.com/cschweda/drafter/compare/v0.27.2...v0.27.3
