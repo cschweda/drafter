@@ -45,7 +45,7 @@ describe('which keys sound', () => {
 });
 
 describe('the Source pane', () => {
-  function editor(sound: () => KeySound | null) {
+  function editor(sound: () => KeySound | null, ready: () => boolean = () => true) {
     const played: string[] = [];
     const sounds: KeySounds = {
       key: () => played.push('key'),
@@ -53,7 +53,11 @@ describe('the Source pane', () => {
       close: () => {},
     };
     const keyboard: KeyboardSounds = {
-      down: (clip) => played.push(`${clip} down`),
+      down: (clip) => {
+        if (!ready()) return false;
+        played.push(`${clip} down`);
+        return true;
+      },
       up: (clip) => played.push(`${clip} up`),
       close: () => {},
     };
@@ -118,6 +122,21 @@ describe('the Source pane', () => {
     view.contentDOM.dispatchEvent(new FocusEvent('blur'));
     view.contentDOM.dispatchEvent(release('b', 'KeyB'));
     expect(played).toEqual(['key down', 'key down']);
+    view.destroy();
+  });
+
+  test('a key pressed before the recordings are in makes no sound, and no release either', () => {
+    let ready = false;
+    const { view, played } = editor(
+      () => 'electric',
+      () => ready,
+    );
+    view.contentDOM.dispatchEvent(press('a', { code: 'KeyA' }));
+    ready = true;
+    view.contentDOM.dispatchEvent(release('a', 'KeyA'));
+    view.contentDOM.dispatchEvent(press('b', { code: 'KeyB' }));
+    view.contentDOM.dispatchEvent(release('b', 'KeyB'));
+    expect(played).toEqual(['key down', 'key up']);
     view.destroy();
   });
 
@@ -277,12 +296,12 @@ describe('the Electric sound', () => {
       },
     );
     // Before the recordings are in: no sound, and no second load.
-    sounds.down('key');
-    sounds.down('key');
+    expect(sounds.down('key')).toBe(false);
+    expect(sounds.down('key')).toBe(false);
     expect(started).toEqual([]);
     await Promise.resolve();
     await Promise.resolve();
-    sounds.down('enter');
+    expect(sounds.down('enter')).toBe(true);
     sounds.up('enter');
     expect(contexts).toBe(1);
     expect(loads).toBe(1);

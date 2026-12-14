@@ -117,8 +117,8 @@ export interface KeyRecordings {
 }
 
 export interface KeyboardSounds {
-  /** A key going down. */
-  down(clip: KeyClip): void;
+  /** A key going down; false when it made no sound (the recordings aren't in yet, or there is no audio). */
+  down(clip: KeyClip): boolean;
   /** The same key coming up. */
   up(clip: KeyClip): void;
   close(): void;
@@ -188,10 +188,10 @@ export function createKeyboardSounds(
     return context;
   }
 
-  function play(clip: KeyClip, phase: 'down' | 'up') {
+  function play(clip: KeyClip, phase: 'down' | 'up'): boolean {
     const ctx = open();
     const from = clips?.[clip][phase];
-    if (!ctx || !output || !from?.length) return;
+    if (!ctx || !output || !from?.length) return false;
     try {
       const source = ctx.createBufferSource();
       source.buffer = from[Math.floor(Math.random() * from.length)] ?? null;
@@ -201,14 +201,18 @@ export function createKeyboardSounds(
       gain.gain.value = phase === 'down' ? 1 : 0.7;
       source.connect(gain).connect(output);
       source.start();
+      return true;
     } catch {
       // No sound for this key.
+      return false;
     }
   }
 
   return {
     down: (clip) => play(clip, 'down'),
-    up: (clip) => play(clip, 'up'),
+    up: (clip) => {
+      play(clip, 'up');
+    },
     close() {
       const held = context;
       context = undefined;
@@ -264,8 +268,10 @@ export function keySounds(
       }
       const clip = clipFor(event);
       if (!clip || event.repeat) return false;
-      down.set(event.code || event.key, clip);
-      keyboard.down(clip);
+      // A press that made no sound has no release to answer it.
+      const id = event.code || event.key;
+      if (keyboard.down(clip)) down.set(id, clip);
+      else down.delete(id);
       return false;
     },
     keyup(event) {

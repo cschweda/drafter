@@ -1,6 +1,6 @@
 // Makes `app/editor/sounds/buckling-spring.ts` from the recordings in `sounds/buckling-spring/`:
 // the Electric sound of Settings → Typewriter sounds. Run by hand (`node scripts/key-sound.mjs`)
-// when the recordings change; its output is committed, and test/key-sounds.test.ts fails if the
+// when the recordings change; its output is committed, and test/key-sound-recordings.test.ts fails if the
 // two no longer agree.
 //
 // Each recording is mono 16-bit PCM at 44.1 kHz. The silence before the strike is cut, so the

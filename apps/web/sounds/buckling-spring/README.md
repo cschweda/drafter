@@ -1,6 +1,6 @@
 # Buckling-spring keyboard recordings
 
-Twelve short recordings of an IBM buckling-spring keyboard: five of a key going down and one of it coming up, and a press and a release each for Space, Enter, and Backspace. They are the **Electric** sound of Settings → Typewriter sounds, which is off unless the writer turns it on.
+Twelve short recordings of an IBM buckling-spring keyboard: five of a key going down and one of it coming up, and a press and a release each for Space, Enter, and Backspace. They are the **Electric** sound of Typewriter sounds (Settings → Writing → Typewriter sound), which is off unless the writer turns it on.
 
 Recorded by Thomas Lai for [kbsim](https://github.com/tplai/kbsim) (`src/assets/audio/buckling/`), copyright (c) Thomas Lai, under the MIT License: [`LICENSE.txt`](LICENSE.txt) is kbsim's `LICENSE.md`, unchanged (from commit `ba103f3b0afa9dab80447aa2e7e2ed80b6bd80e4`). The app serves it at `/licenses/kbsim.txt`, and the Third-party licences help page links it.
 
@@ -22,4 +22,4 @@ These files are the WAV copies (mono, 16-bit PCM, 44.1 kHz) in the pack `packs/i
 | `451.wav` | Backspace, up | `d54c4b3d7f1c24597c8b2ecca1bbe6f9d268dc36cc258536d2add17a24949ed3` |
 | `LICENSE.txt` | kbsim's licence | `1603fe1e3aa5011bfc8b3810b1cd8a31ce14c128344db4da1a37fc0bfae71c30` |
 
-The app never reads these files. `node apps/web/scripts/key-sound.mjs` cuts the silence before each strike, fades both ends, and writes the samples into `apps/web/app/editor/sounds/buckling-spring.ts`, which is committed; `apps/web/test/key-sounds.test.ts` fails if that file and these recordings no longer agree.
+The app never reads these files. `node apps/web/scripts/key-sound.mjs` cuts the silence before each strike, fades both ends, and writes the samples into `apps/web/app/editor/sounds/buckling-spring.ts`, which is committed; `apps/web/test/key-sound-recordings.test.ts` fails if that file and these recordings no longer agree.
