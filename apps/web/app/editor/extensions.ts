@@ -281,9 +281,12 @@ export function editorExtensions(hooks: EditorHooks, kind: DocumentKind = 'fount
     }),
     // Focus that comes back to a busy page leaves the cursor where it was (editor/keep-cursor.ts).
     keepCursorOnFocus,
-    // Settings → Typewriter sounds, off by default: read at each key, so the setting needs no
-    // reconfigure, and the settings aren't read until a key is pressed.
-    keySounds(() => useSettings().settings.value.keySounds),
+    // Settings → Typewriter sounds, off by default, and which sound: read at each key, so the
+    // settings need no reconfigure, and aren't read until a key is pressed.
+    keySounds(() => {
+      const { keySounds: on, keySound } = useSettings().settings.value;
+      return on ? keySound : null;
+    }),
     // Save, Save As, Open, and New are the page's: the command registry binds their keys on the
     // window, before the editor sees them. These commands' keys are the editor's own.
     keymap.of([

@@ -34,6 +34,7 @@ describe('settings', () => {
       sourceContrast: 90,
       scriptContrast: 90,
       keySounds: false,
+      keySound: 'electric',
       cardSize: 'medium',
       spellLanguage: 'en-US',
       spellNotes: false,

@@ -42,6 +42,8 @@ export interface Settings {
   scriptContrast: number;
   /** A typewriter's key clack and carriage bell as you type in the Source (editor/key-sounds.ts); off by default. */
   keySounds: boolean;
+  /** Which sound Typewriter sounds makes: Electric, a recorded buckling-spring keyboard, by default (decided 2026-12-14), or Manual, the clack and bell. */
+  keySound: KeySound;
   /** How big the Cards tab draws its cards, chosen on its slim bar; medium by default (Phase 2 design §7). */
   cardSize: CardSize;
   /** The spellcheck's dictionary: US English by default (Plan D, Call 8). */
@@ -93,6 +95,10 @@ export const OUTLINE_VIEWS: readonly OutlineView[] = ['tree', 'lanes'];
 export const COMPARE_VIEWS: readonly CompareView[] = ['changes', 'pages'];
 export const DIFF_LAYOUTS: readonly DiffLayout[] = ['unified', 'split'];
 
+export type KeySound = 'electric' | 'manual';
+/** The typewriter sounds, as Settings lists them. */
+export const KEY_SOUNDS: readonly KeySound[] = ['electric', 'manual'];
+
 export type PageColor = 'paper' | 'dark';
 /** The page colours, as Settings lists them. */
 export const PAGE_COLORS: readonly PageColor[] = ['paper', 'dark'];
@@ -118,6 +124,7 @@ export const DEFAULT_SETTINGS: Settings = {
   sourceContrast: CONTRAST_DEFAULT,
   scriptContrast: CONTRAST_DEFAULT,
   keySounds: false,
+  keySound: 'electric',
   cardSize: 'medium',
   spellLanguage: 'en-US',
   spellNotes: false,
@@ -148,6 +155,7 @@ function isKey(key: string): key is keyof Settings {
 function isValid(key: keyof Settings, value: unknown): boolean {
   if (key === 'textSize') return typeof value === 'number' && TEXT_SIZES.includes(value);
   if (key === 'sourceContrast' || key === 'scriptContrast') return isContrast(value);
+  if (key === 'keySound') return (KEY_SOUNDS as readonly unknown[]).includes(value);
   if (key === 'cardSize') return (CARD_SIZES as readonly unknown[]).includes(value);
   if (key === 'outlineView') return (OUTLINE_VIEWS as readonly unknown[]).includes(value);
   if (key === 'stripColorBy') return (STRIP_COLOR_BYS as readonly unknown[]).includes(value);

@@ -67,6 +67,7 @@ export const REQUIRED_FILES = [
   'licenses/modelcontextprotocol-server.txt',
   'licenses/zod.txt',
   'licenses/w1913.txt',
+  'licenses/kbsim.txt',
   'fonts/courier-prime/OFL.txt',
   'fonts/inter-tight/OFL.txt',
   'fonts/anton/OFL.txt',

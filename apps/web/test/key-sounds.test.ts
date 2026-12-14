@@ -2,10 +2,23 @@
 import { EditorState } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
 import { describe, expect, test } from 'vitest';
-import { createKeySounds, type KeySounds, keySounds, soundFor } from '../app/editor/key-sounds';
+import {
+  clipFor,
+  createKeyboardSounds,
+  createKeySounds,
+  type KeyboardSounds,
+  type KeySounds,
+  keySounds,
+  samplesOf,
+  soundFor,
+} from '../app/editor/key-sounds';
+import { CLIPS, RATE } from '../app/editor/sounds/buckling-spring';
+import type { KeySound } from '../app/settings/settings';
 
-// Typewriter sounds (Settings → Typewriter sounds, off by default): a clack for each key that
-// types, the bell for Enter, nothing at all while it's off, and nothing from a shortcut.
+// Typewriter sounds (Settings → Typewriter sounds, off by default), in the sound Settings →
+// Typewriter sound names. Manual: a clack for each key that types, the bell for Enter. Electric:
+// a recorded press and release for each key. Nothing at all while it's off, and nothing from a
+// shortcut.
 
 const press = (key: string, extra: Partial<KeyboardEventInit> = {}) =>
   new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...extra });
@@ -32,25 +45,85 @@ describe('which keys sound', () => {
 });
 
 describe('the Source pane', () => {
-  function editor(on: () => boolean) {
+  function editor(sound: () => KeySound | null) {
     const played: string[] = [];
     const sounds: KeySounds = {
       key: () => played.push('key'),
       bell: () => played.push('bell'),
       close: () => {},
     };
+    const keyboard: KeyboardSounds = {
+      down: (clip) => played.push(`${clip} down`),
+      up: (clip) => played.push(`${clip} up`),
+      close: () => {},
+    };
     const parent = document.createElement('div');
     document.body.append(parent);
     const view = new EditorView({
-      state: EditorState.create({ doc: '', extensions: [keySounds(on, sounds)] }),
+      state: EditorState.create({ doc: '', extensions: [keySounds(sound, sounds, keyboard)] }),
       parent,
     });
     return { view, played };
   }
+  const release = (key: string, code: string) =>
+    new KeyboardEvent('keyup', { key, code, bubbles: true, cancelable: true });
+
+  test('Electric plays each key’s press and its release, Space, Enter, and Backspace their own', () => {
+    const { view, played } = editor(() => 'electric');
+    const keys = [
+      ['a', 'KeyA'],
+      [' ', 'Space'],
+      ['Enter', 'Enter'],
+      ['Backspace', 'Backspace'],
+    ] as const;
+    for (const [key, code] of keys) {
+      view.contentDOM.dispatchEvent(press(key, { code }));
+      view.contentDOM.dispatchEvent(release(key, code));
+    }
+    expect(played).toEqual([
+      'key down',
+      'key up',
+      'space down',
+      'space up',
+      'enter down',
+      'enter up',
+      'backspace down',
+      'backspace up',
+    ]);
+    view.destroy();
+  });
+
+  test('Electric sounds a held key once, and nothing for a shortcut, an arrow, or its release', () => {
+    const { view, played } = editor(() => 'electric');
+    view.contentDOM.dispatchEvent(press('a', { code: 'KeyA' }));
+    view.contentDOM.dispatchEvent(press('a', { code: 'KeyA', repeat: true }));
+    view.contentDOM.dispatchEvent(press('a', { code: 'KeyA', repeat: true }));
+    view.contentDOM.dispatchEvent(release('a', 'KeyA'));
+    view.contentDOM.dispatchEvent(press('s', { code: 'KeyS', metaKey: true }));
+    view.contentDOM.dispatchEvent(release('s', 'KeyS'));
+    view.contentDOM.dispatchEvent(press('ArrowDown', { code: 'ArrowDown' }));
+    view.contentDOM.dispatchEvent(release('ArrowDown', 'ArrowDown'));
+    expect(played).toEqual(['key down', 'key up']);
+    view.destroy();
+  });
+
+  test('a key let go after the sound is turned off, or after focus left, makes no release', () => {
+    let sound: KeySound | null = 'electric';
+    const { view, played } = editor(() => sound);
+    view.contentDOM.dispatchEvent(press('a', { code: 'KeyA' }));
+    sound = null;
+    view.contentDOM.dispatchEvent(release('a', 'KeyA'));
+    sound = 'electric';
+    view.contentDOM.dispatchEvent(press('b', { code: 'KeyB' }));
+    view.contentDOM.dispatchEvent(new FocusEvent('blur'));
+    view.contentDOM.dispatchEvent(release('b', 'KeyB'));
+    expect(played).toEqual(['key down', 'key down']);
+    view.destroy();
+  });
 
   test('sounds only while the setting is on, and leaves the key to the editor', () => {
     let on = false;
-    const { view, played } = editor(() => on);
+    const { view, played } = editor(() => (on ? 'manual' : null));
     for (const key of ['a', 'Enter']) view.contentDOM.dispatchEvent(press(key));
     expect(played).toEqual([]);
     on = true;
@@ -120,6 +193,128 @@ describe('the sounds themselves', () => {
     expect(contexts).toBe(1);
     expect(made.filter((k) => k === 'noise')).toHaveLength(2);
     expect(made.filter((k) => k === 'tone')).toHaveLength(2);
+    sounds.close();
+  });
+});
+
+describe('the Electric sound', () => {
+  test('which recording a key plays', () => {
+    expect(clipFor(press('a'))).toBe('key');
+    expect(clipFor(press('Tab'))).toBe('key');
+    expect(clipFor(press(' '))).toBe('space');
+    expect(clipFor(press('Enter'))).toBe('enter');
+    expect(clipFor(press('Backspace'))).toBe('backspace');
+    expect(clipFor(press('Delete'))).toBe('backspace');
+    expect(clipFor(press('s', { ctrlKey: true }))).toBeNull();
+    expect(clipFor(press('ArrowUp'))).toBeNull();
+  });
+
+  test('every recording starts at its strike, stays in range, and is a fraction of a second', () => {
+    expect(RATE).toBe(44100);
+    expect(CLIPS.key.down).toHaveLength(5);
+    for (const [key, { down, up }] of Object.entries(CLIPS)) {
+      for (const clip of [...down, ...up]) {
+        const samples = samplesOf(clip);
+        expect(samples.length / RATE, key).toBeGreaterThan(0.03);
+        expect(samples.length / RATE, key).toBeLessThan(0.2);
+        const peak = samples.reduce((max, value) => Math.max(max, Math.abs(value)), 0);
+        expect(peak, key).toBeGreaterThan(0.05);
+        expect(peak, key).toBeLessThanOrEqual(1);
+        // The strike is within a millisecond of the start, so the sound comes with the key.
+        const strike = samples.findIndex((value) => Math.abs(value) >= peak / 10);
+        expect(strike / RATE, key).toBeLessThan(0.001);
+        // Faded to nothing at both ends, so no clip starts or stops on a click.
+        expect(samples[0]).toBe(0);
+        expect(samples[samples.length - 1]).toBe(0);
+      }
+    }
+  });
+
+  test('makes nothing without Web Audio, and never throws', () => {
+    const sounds = createKeyboardSounds(undefined);
+    expect(() => {
+      sounds.down('key');
+      sounds.up('key');
+      sounds.close();
+    }).not.toThrow();
+  });
+
+  test('loads the recordings once, at the first key, and then plays them in one context', async () => {
+    let contexts = 0;
+    let loads = 0;
+    const started: number[] = [];
+    class FakeContext {
+      state = 'running';
+      destination = {};
+      constructor() {
+        contexts++;
+      }
+      createBuffer(_channels: number, length: number) {
+        const data = new Float32Array(length);
+        return { length, getChannelData: () => data };
+      }
+      createBufferSource() {
+        const source = {
+          buffer: null as { length: number } | null,
+          playbackRate: { value: 1 },
+          connect: (to: unknown) => to,
+          start: () => started.push(source.buffer?.length ?? 0),
+        };
+        return source;
+      }
+      createGain() {
+        const gain = { gain: { value: 1 }, connect: (to: unknown) => to };
+        return gain;
+      }
+      resume = async () => {};
+      close = async () => {};
+    }
+    const sounds = createKeyboardSounds(
+      FakeContext as unknown as new () => AudioContext,
+      async () => {
+        loads++;
+        return { RATE, CLIPS };
+      },
+    );
+    // Before the recordings are in: no sound, and no second load.
+    sounds.down('key');
+    sounds.down('key');
+    expect(started).toEqual([]);
+    await Promise.resolve();
+    await Promise.resolve();
+    sounds.down('enter');
+    sounds.up('enter');
+    expect(contexts).toBe(1);
+    expect(loads).toBe(1);
+    expect(started).toEqual([
+      samplesOf(CLIPS.enter.down[0]).length,
+      samplesOf(CLIPS.enter.up[0]).length,
+    ]);
+    sounds.close();
+  });
+
+  test('recordings that can’t be loaded mean no sound, and the next key asks again', async () => {
+    let loads = 0;
+    class FakeContext {
+      state = 'running';
+      destination = {};
+      createGain = () => ({ gain: { value: 1 }, connect: (to: unknown) => to });
+      resume = async () => {};
+      close = async () => {};
+    }
+    const sounds = createKeyboardSounds(
+      FakeContext as unknown as new () => AudioContext,
+      async () => {
+        loads++;
+        throw new Error('offline');
+      },
+    );
+    expect(() => sounds.down('key')).not.toThrow();
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    sounds.down('key');
+    expect(loads).toBe(2);
     sounds.close();
   });
 });

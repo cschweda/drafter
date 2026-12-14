@@ -12,6 +12,8 @@ import { desktop, isDesktopBuild } from '~/desktop';
 import { useModules } from '~/modules/registry';
 import { settingsOpen } from '~/settings/dialog';
 import {
+  KEY_SOUNDS,
+  type KeySound,
   PAGE_COLORS,
   PAPERS,
   type PageColor,
@@ -135,7 +137,7 @@ const SWITCHES: Switch[] = [
     section: 'writing',
     key: 'keySounds',
     label: 'Typewriter sounds',
-    why: 'Hear a typewriter’s key as you type in the Source, and its bell when you start a new line. Just for fun, and off unless you turn it on. It doesn’t move the page: that’s Typewriter scrolling, above.',
+    why: 'Hear a typewriter’s keys as you type in the Source, in the sound chosen below. Just for fun, and off unless you turn it on. It doesn’t move the page: that’s Typewriter scrolling, above.',
   },
   {
     section: 'about',
@@ -262,6 +264,16 @@ const PAGE_COLOR_NAMES: Readonly<Record<PageColor, string>> = { paper: 'Paper', 
 
 function onPageColor(event: Event) {
   void set('pageColor', (event.target as HTMLSelectElement).value as PageColor);
+}
+
+// The sound Typewriter sounds makes (editor/key-sounds.ts), heard only while that switch is on.
+const KEY_SOUND_NAMES: Readonly<Record<KeySound, string>> = {
+  electric: 'Electric',
+  manual: 'Manual, with a bell',
+};
+
+function onKeySound(event: Event) {
+  void set('keySound', (event.target as HTMLSelectElement).value as KeySound);
 }
 
 const WRITING_MODE_NAMES: Readonly<Record<WritingMode, string>> = {
@@ -464,6 +476,27 @@ const licences = HELP_PAGES.find((page) => page.id === 'help-licences');
             :checked="settings[item.key]"
             @change="set(item.key, ($event.target as HTMLInputElement).checked)"
           >
+        </div>
+        <div class="row">
+          <div class="text">
+            <label for="settings-key-sound" class="name">Typewriter sound</label>
+            <p id="settings-key-sound-why" class="why">
+              What Typewriter sounds plays. Electric is a recording of an IBM buckling-spring
+              keyboard, the nearest thing to an electric typewriter’s keys. Manual is a typewriter’s
+              clack, and its bell when you start a new line.
+            </p>
+          </div>
+          <select
+            id="settings-key-sound"
+            class="size"
+            aria-describedby="settings-key-sound-why"
+            :value="settings.keySound"
+            @change="onKeySound"
+          >
+            <option v-for="sound in KEY_SOUNDS" :key="sound" :value="sound">
+              {{ KEY_SOUND_NAMES[sound] }}
+            </option>
+          </select>
         </div>
       </section>
       <section :id="sectionId('script')" class="section" aria-labelledby="settings-script-title">

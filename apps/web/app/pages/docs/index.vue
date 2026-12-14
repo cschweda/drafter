@@ -156,10 +156,13 @@ const about: Record<string, string> = {
       <strong>Typewriter sounds and typewriter scrolling are two different things.</strong>
       <strong>Typewriter scrolling</strong>, the text-cursor button in the Source’s header (and in
       Settings), keeps the line you’re writing in the middle of the pane, silently.
-      <strong>Typewriter sounds</strong>, in Settings → Writing or the palette (“Turn on typewriter
-      sounds”), plays a typewriter’s key as you type in the Source and its bell when you start a new
-      line. Sounds are off unless you turn them on, are made in your browser with no audio files,
-      and a shortcut makes none.
+      <strong>Typewriter sounds</strong>, the speaker button beside it (and in Settings → Writing,
+      or the palette’s “Turn on typewriter sounds”), plays a typewriter’s keys as you type in the Source. <strong>Typewriter sound</strong>,
+      under it in Settings, chooses which: <strong>Electric</strong>, a recording of an IBM
+      buckling-spring keyboard, each key with its press and its release, or
+      <strong>Manual</strong>, a typewriter’s clack and its bell when you start a new line. Sounds
+      are off unless you turn them on, are part of Drafter itself, so nothing is fetched and they
+      work offline, and a shortcut makes none.
     </p>
 
     <h2 id="color-by">The Structure strip and Color by</h2>

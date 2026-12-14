@@ -71,6 +71,8 @@ export const ASSETS = [
     from: `packages/story-atlas/fonts/${name}`,
     to: `fonts/story-atlas/${name}`,
   })),
+  // The licence of the Electric typewriter sound's recordings (the recordings are in a script).
+  { from: 'apps/web/sounds/buckling-spring/LICENSE.txt', to: 'licenses/kbsim.txt' },
   ...BRAND.map((name) => ({ from: `brand/${name}`, to: name })),
 ];
 

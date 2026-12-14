@@ -45,6 +45,15 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   // An entry made before its release takes the next release's version, and the release sets its
   // date (a test lets an entry newer than the CHANGELOG's newest release wait for its section).
   {
+    id: 'v0.29.0-electric-sound',
+    date: '2026-12-14',
+    version: '0.29.0',
+    kind: 'New',
+    title: 'An electric typewriter’s sound, and a button for it',
+    text: 'Typewriter sounds can now play Electric, a recording of an IBM buckling-spring keyboard, as well as Manual, with its bell: choose in Settings. A new speaker button over the Source turns the sounds on and off, and they stay off unless you turn them on.',
+    link: { href: '/docs/#finding-your-way', label: 'Typewriter sounds' },
+  },
+  {
     id: 'v0.29.0-color-by-pacing',
     date: '2026-12-12',
     version: '0.29.0',
