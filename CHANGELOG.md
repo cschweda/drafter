@@ -12,7 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
-- **A speaker among the Source's header icons.** Typewriter sounds can be turned on and off from the Source's header, beside Line numbers, Typewriter scrolling, and Sync scrolling, as well as from the speaker in the bar along the bottom and from Settings: one switch, so all three agree. On a phone, which has no status bar, it is the slim bar's.
+- **A speaker among the Source's header icons.** Typewriter sounds can be turned on and off from the Source's header, beside Line numbers, Typewriter scrolling, and Sync scrolling, as well as from the speaker in the bar along the bottom and from Settings: one switch, so all three agree. On a phone, which has no status bar, it is the slim bar's. The header makes room for it: with the panes side by side at 1280 pixels the element bar keeps Transition in **More**, as it does any button it has no room for, and on a Source pane narrower than about 300 pixels the header's four toggles fold away, so the bar keeps its element and More (every toggle is in Settings too).
 
 ### Changed
 

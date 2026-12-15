@@ -59,6 +59,9 @@ test('shows over the Source, and names the element the cursor is in', async ({ p
 });
 
 test('writes each element, natural Fountain first', async ({ page }) => {
+  // Wide enough for every button on the bar (at 1280, Transition is in More).
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await editor(page).focus();
   await write(page, 'She waits.\n\nkitchen - night');
   await press(page, 'Scene');
   expect(await textOf(page)).toBe('She waits.\n\nINT. KITCHEN - NIGHT');
@@ -531,22 +534,30 @@ test.describe('in the editor’s header', () => {
     }
   });
 
-  test('a screenplay’s six buttons all show at 1280', async ({ page, browserName }) => {
+  test('a screenplay’s six buttons all show at 1440, and Transition folds at 1280', async ({
+    page,
+    browserName,
+  }) => {
     test.skip(browserName !== 'chromium', 'the widths are Chromium’s; elsewhere a fold is allowed');
-    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.setViewportSize({ width: 1440, height: 800 });
     await write(page, 'INT. HALL - DAY\n\nMARGARET\nHello.');
+    const six = [
+      'here',
+      'element-scene-heading',
+      'element-action',
+      'element-character',
+      'element-dialogue',
+      'element-parenthetical',
+      'element-transition',
+      'more',
+    ];
+    await expect.poll(() => drawn(bar(page))).toEqual(six);
+    // The header's four toggles (Typewriter sounds the fourth) leave room for five at 1280.
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await editor(page).focus();
     await expect
       .poll(() => drawn(bar(page)))
-      .toEqual([
-        'here',
-        'element-scene-heading',
-        'element-action',
-        'element-character',
-        'element-dialogue',
-        'element-parenthetical',
-        'element-transition',
-        'more',
-      ]);
+      .toEqual(six.filter((id) => id !== 'element-transition'));
   });
 
   test('never clips at 1280 and 1440 on a stage play or a Markdown document', async ({ page }) => {
@@ -567,40 +578,37 @@ test.describe('in the editor’s header', () => {
     }
   });
 
-  test('collapses to the current element and More when narrow', async ({ page }) => {
+  test('folds the header’s toggles, then the buttons into More, when narrow', async ({ page }) => {
     await write(page, 'INT. HALL - DAY\n\nMARGARET\nHello.');
     await narrowest(page);
     await expect.poll(() => clipping(bar(page))).toEqual(NONE);
-    // The element the cursor is in, and More; the buttons wait in More.
+    // The header's toggles fold away first, so the bar has their room (they're in Settings too).
+    await expect(page.getByRole('group', { name: 'Source view' })).toBeHidden();
+    // The element the cursor is in, the first button, and More; the other buttons wait in More.
     await expect(chip(page)).toBeVisible();
     await expect(chip(page)).toHaveText('Dialogue');
     await expect(button(page, 'More elements')).toBeVisible();
-    await expect.poll(() => drawn(bar(page))).toEqual(['here', 'more']);
+    await expect.poll(() => drawn(bar(page))).toEqual(['here', 'element-scene-heading', 'more']);
     // The arrow keys go only through what is drawn.
     await here(page).focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(button(page, 'Scene')).toBeFocused();
     await page.keyboard.press('ArrowRight');
     await expect(button(page, 'More elements')).toBeFocused();
     // More holds the folded buttons first, then the rest, the cheat sheet, and the options.
     await page.keyboard.press('Enter');
     const menu = page.getByRole('menu');
-    for (const name of [
-      'Scene',
-      'Action',
-      'Character',
-      'Parenthetical',
-      'Transition',
-      'Centered',
-    ]) {
+    for (const name of ['Action', 'Character', 'Parenthetical', 'Transition', 'Centered']) {
       await expect(menu.getByRole('menuitem', { name: new RegExp(`^${name}\\b`) })).toBeVisible();
     }
     await expect(menu.getByRole('menuitem', { name: 'Fountain cheat sheet' })).toBeVisible();
     await expect(menu.getByRole('menuitem', { name: 'Hide the element bar' })).toBeVisible();
     await page.keyboard.press('Escape');
-    await write(page, 'She waits.\n\nkitchen - night');
+    await write(page, 'She waits.\n\nmargaret');
     await button(page, 'More elements').click();
-    await page.getByRole('menuitem', { name: /^Scene\b/ }).click();
+    await page.getByRole('menuitem', { name: /^Character\b/ }).click();
     await expect(editor(page)).toBeFocused();
-    expect(await textOf(page)).toBe('She waits.\n\nINT. KITCHEN - NIGHT');
+    expect(await textOf(page)).toBe('She waits.\n\nMARGARET');
     // The menu gone (it fades out, and gives focus back to the editor as it goes), so that focus
     // doesn't come back to the editor after the divider has it.
     await expect(page.getByRole('menu')).toHaveCount(0);

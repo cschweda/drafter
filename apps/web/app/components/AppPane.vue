@@ -946,6 +946,19 @@ function onPanelKeydown(event: KeyboardEvent) {
   flex: none;
   gap: 2px;
 }
+/* The Source's header measures itself: below 300px, its four toggles (126px) would leave the
+   element bar less than its current element and More (about 150px), so they fold away, and the
+   bar takes the room back (the maintainer, 2026-12-15: "Always show it; fold more"). Each is in
+   Settings too, and Typewriter sounds in the status bar. Wider, the bar folds its own buttons into
+   More first: at 1280px, side by side, Transition is in More. */
+.editor-pane > .head {
+  container: source-head / inline-size;
+}
+@container source-head (max-width: 299px) {
+  .toggles {
+    display: none;
+  }
+}
 
 .icon-toggle {
   display: grid;
