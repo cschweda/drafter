@@ -106,17 +106,17 @@ const dictionaries = SPELL_LANGUAGES.map((language) => DICTIONARIES[language]);
     <h2 id="sounds">Typewriter sounds</h2>
 
     <section>
-      <h3>kbsim</h3>
+      <h3>Typewriter, IBM Selectric II</h3>
       <p>
-        The recordings of an IBM buckling-spring keyboard that are the Electric sound of Typewriter
-        sounds: twelve short clips of keys going down and coming up, from kbsim, a keyboard
-        simulator. Under the MIT License.
+        The Electric sound of Typewriter sounds: short clips of letters, the space bar, and the
+        ends of lines, cut from secretmojo’s recording of an IBM Selectric II typewriter on
+        Freesound. Dedicated to the public domain under CC0 1.0.
       </p>
-      <p>Copyright (c) Thomas Lai</p>
+      <p>Recorded by secretmojo</p>
       <p>
-        Terms: use, copy, change, and share them freely, keeping their copyright and licence with
-        them.
-        <a href="/licenses/kbsim.txt">kbsim’s licence (full text)</a>
+        Terms: none. Use, copy, change, and share them freely; credit is a courtesy, not a
+        condition.
+        <a href="/licenses/selectric-ii.txt">CC0 1.0 (full text)</a>
       </p>
     </section>
 

@@ -1,6 +1,6 @@
 {
-  "version": "0.29.0",
-  "date": "2026-12-14",
+  "version": "0.29.1",
+  "date": "2026-12-15",
   "unit": {
     "packages": 5071,
     "packageCount": 24,
@@ -11,9 +11,9 @@
     "total": 9408
   },
   "e2e": {
-    "web": 1574,
+    "web": 1575,
     "webProjects": ["chromium", "firefox", "webkit", "phone", "phone-webkit"],
-    "webRuns": 7870,
+    "webRuns": 7875,
     "desktop": 141
   },
   "trap": {

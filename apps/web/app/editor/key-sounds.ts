@@ -8,10 +8,11 @@ import type { KeySound } from '../settings/settings';
 //
 // - Manual: a key's clack for each character typed or deleted in the Source pane, and the carriage
 //   bell for Enter. Made with the Web Audio API, from noise and two tones: no audio file.
-// - Electric (the maintainer, 2026-12-14: "the closest sound to an old selectric"): recordings of
-//   an IBM buckling-spring keyboard, a press and a release for each key, with Space, Enter, and
-//   Backspace their own. The recordings are in one of the app's own scripts
-//   (sounds/buckling-spring.ts, made by scripts/key-sound.mjs), loaded when first needed.
+// - Electric (the maintainer, 2026-12-15: "replace with selectric"): clips of a real IBM Selectric
+//   II, from a CC0 recording, a strike for each key going down, with Space, Enter, and Backspace
+//   their own (a Selectric's key makes no sound coming up, so there is no release). The clips are
+//   in one of the app's own scripts (sounds/selectric.ts, made by scripts/key-sound.mjs), loaded
+//   when first needed.
 //
 // Either way nothing is fetched from anywhere else, and it works offline. The context is made on
 // the first key, which is the interaction a browser asks for before a page may make a sound; if
@@ -110,7 +111,7 @@ export function createKeySounds(Constructor = audioContextConstructor()): KeySou
 /** A key of the Electric sound: Space, Enter, and Backspace have their own recordings. */
 export type KeyClip = 'key' | 'space' | 'enter' | 'backspace';
 
-/** The recordings: base64 of mono 16-bit PCM, as sounds/buckling-spring.ts has them. */
+/** The recordings: base64 of mono 16-bit PCM, as sounds/selectric.ts has them. */
 export interface KeyRecordings {
   RATE: number;
   CLIPS: Readonly<Record<KeyClip, { down: readonly string[]; up: readonly string[] }>>;
@@ -142,7 +143,7 @@ export function samplesOf(base64: string): Float32Array<ArrayBuffer> {
  */
 export function createKeyboardSounds(
   Constructor = audioContextConstructor(),
-  load: () => Promise<KeyRecordings> = () => import('./sounds/buckling-spring'),
+  load: () => Promise<KeyRecordings> = () => import('./sounds/selectric'),
 ): KeyboardSounds {
   let context: AudioContext | undefined;
   let output: GainNode | undefined;

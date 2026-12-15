@@ -6,6 +6,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.29.1] - 2026-12-15
+
+**A real IBM Selectric II, and a speaker beside the Source.** The **Electric** typewriter sound is now a recording of an IBM Selectric II, with its own sounds for the space bar, Backspace, and the end of a line, from a public-domain (CC0) recording; and Typewriter sounds can be turned on and off from the Source's header icons as well as the status bar and Settings, so a phone has the switch too.
+
+### Added
+
+- **A speaker among the Source's header icons.** Typewriter sounds can be turned on and off from the Source's header, beside Line numbers, Typewriter scrolling, and Sync scrolling, as well as from the speaker in the bar along the bottom and from Settings: one switch, so all three agree. On a phone, which has no status bar, it is the slim bar's. The header makes room for it: with the panes side by side at 1280 pixels the element bar keeps Transition in **More**, as it does any button it has no room for, and on a Source pane narrower than about 300 pixels the header's four toggles fold away, so the bar keeps its element and More (every toggle is in Settings too).
+
+### Changed
+
+- **Electric is now a real IBM Selectric II.** The **Electric** typewriter sound (Settings → Writing → Typewriter sound) plays clips cut from a recording of an IBM Selectric II typewriter, in place of the buckling-spring keyboard: fourteen letters, eight sounds of the space bar (Backspace has the softest of them), and fifteen line ends, one picked at random each time. A Selectric's key sounds going down, so there is no release sound any more. The recording is secretmojo's on Freesound, under CC0 (public domain); the Third-party licences page credits it and links the dedication. Anyone who chose Electric keeps it, with nothing to change. The sound is still part of Drafter itself, loaded the first time it plays, so nothing is fetched from anywhere else and it works offline.
+
 ## [0.29.0] - 2026-12-14
 
 **Threads, Definitions, Color by and pacing, a typewriter you can hear, and a third red/blue audit.** **Threads** tag the scenes (or a novel's chapters) each plot thread is in and show every thread as a lane along the whole work. **Definitions** looks a word up in the 1913 Webster's, on your device, after a download you ask for. The Structure strip's **Color by** shows inside and outside, day and night, or threads, and the Stats tab shows the script's **pacing**. Typewriter sounds gain an **Electric** sound, recordings of an IBM buckling-spring keyboard, with a speaker button in the status bar; sounds stay off until you turn them on. The page comes in three more whites, and a Markdown preview can sit on paper. And a third red/blue audit, with five attackers, found no way to run code from a file or the dictionary, or to reach the network from a page; it found that removing a thread could run two scenes into one, and small files that froze the Lanes, the Outline, or the Preview, and those are fixed.
@@ -1617,7 +1629,8 @@ It also includes Phase 0's engine and command line, and the editor packages behi
 - `drafter` (the CLI) prints control characters from scripts, templates, and file names as visible `\u001b`-style escapes, so a hostile file can't send escape sequences to the terminal through a warning or diagnostic, and it won't write a PDF's bytes to a terminal. Fixed-width text output turns C1 control characters into spaces, as it already did C0.
 - `@drafter/templates` now validates a template with any number of roles in linear time, and always reports its problems as a `TemplateError`. A template with 200,000 roles took 15 seconds to reject, and one with enough problems overflowed the call stack with a `RangeError` instead.
 
-[Unreleased]: https://github.com/cschweda/drafter/compare/v0.29.0...HEAD
+[Unreleased]: https://github.com/cschweda/drafter/compare/v0.29.1...HEAD
+[0.29.1]: https://github.com/cschweda/drafter/compare/v0.29.0...v0.29.1
 [0.29.0]: https://github.com/cschweda/drafter/compare/v0.28.0...v0.29.0
 [0.28.0]: https://github.com/cschweda/drafter/compare/v0.27.4...v0.28.0
 [0.27.4]: https://github.com/cschweda/drafter/compare/v0.27.3...v0.27.4

@@ -287,9 +287,9 @@ test.describe('offline', () => {
       '/licenses/dictionary-en-gb.txt',
       '/licenses/dictionary-en.txt',
       '/licenses/is-buffer.txt',
-      '/licenses/kbsim.txt',
       '/licenses/modelcontextprotocol-server.txt',
       '/licenses/nspell.txt',
+      '/licenses/selectric-ii.txt',
       '/licenses/w1913.txt',
       '/licenses/zod.txt',
     ]);

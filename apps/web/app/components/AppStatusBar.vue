@@ -376,7 +376,7 @@ const urgent = computed(
           {{ problemsLabel(count) }}
         </button>
         <!-- Typewriter sounds, on or off (Settings has it too, and which sound: editor/key-sounds.ts).
-             Here and not in the Source's header, whose room is the element bar's. -->
+             The Source's header has the same switch among its toggles. -->
         <button
           type="button"
           class="sounds-button item"

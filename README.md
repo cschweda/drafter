@@ -18,7 +18,7 @@
 **[Write now at drafter.dev](https://drafter.dev)** · **[Download](https://drafter.dev/docs/download/)** · **[What is Drafter?](https://drafter.dev/docs/what-is-drafter/)** · **[What's new](https://drafter.dev/docs/whats-new/)**
 
 > [!NOTE]
-> **Status: v0.29.0.** The web app and the desktop apps for Windows and Linux are ready to use. v0.29.0 brings **Threads** (a plot thread's scenes seen as lanes), **Definitions** (the 1913 Webster's, on your device), the strip's **Color by** and **pacing** in the Stats tab, an **Electric typewriter sound**, more whites for the page, and the fixes from a **third red/blue audit**. v0.28.0 renamed the story map the **Story Atlas** and added a quiet **Support Drafter** page, v0.27.4 made **Save say where it went, and brought a script back from Final Draft**, v0.27.3 **kept the cursor where you left it**, v0.27.2 made **a page end where a sentence does**, and v0.27.0 brought **Production**, free. See the [roadmap](#roadmap).
+> **Status: v0.29.1.** The web app and the desktop apps for Windows and Linux are ready to use. v0.29.1 makes the **Electric typewriter sound a real IBM Selectric II** and puts its speaker among the Source's header icons. v0.29.0 brought **Threads** (a plot thread's scenes seen as lanes), **Definitions** (the 1913 Webster's, on your device), the strip's **Color by** and **pacing** in the Stats tab, an Electric typewriter sound, more whites for the page, and the fixes from a **third red/blue audit**. v0.28.0 renamed the story map the **Story Atlas** and added a quiet **Support Drafter** page, v0.27.4 made **Save say where it went, and brought a script back from Final Draft**, v0.27.3 **kept the cursor where you left it**, v0.27.2 made **a page end where a sentence does**, and v0.27.0 brought **Production**, free. See the [roadmap](#roadmap).
 
 ## Contents
 
@@ -76,7 +76,7 @@ Writers worry, rightly, about a script getting out before it's ready. Drafter is
 ## Features
 
 - **Write.** The editor and its live, industry-standard pages, with page counts you can trust. An element bar writes Fountain for you, with a cheat sheet. Screenplay and Stage play templates, a **Novel** for drafting a book, and Markdown documents with footnotes. A command palette, a Problems pane, offline spellcheck in US or British English, focus mode, typewriter scrolling, a daily goal, sprints, and writing stats.
-- **Typewriter sounds, if you like them.** Off unless you turn them on, with the speaker button in the bar along the bottom or in Settings. **Electric** plays recordings of an IBM buckling-spring keyboard, the nearest thing to an electric typewriter's keys, each with its press and its release; **Manual** is a typewriter's clack, with its bell at each new line. The sounds are part of Drafter itself, so nothing is fetched from anywhere else and they work offline.
+- **Typewriter sounds, if you like them.** Off unless you turn them on, with the speaker button in the bar along the bottom, among the Source's header icons, or in Settings. **Electric** plays a recording of a real IBM Selectric II typewriter, with its own sounds for the space bar, Backspace, and the end of a line; **Manual** is a typewriter's clack, with its bell at each new line. The sounds are part of Drafter itself, so nothing is fetched from anywhere else and they work offline.
 - **Contrast you choose.** The top bar's Contrast button has a slider for the Source and one for the Script, each on its own, in the light and the dark theme. Both start near the highest, for crisp text, and either can go softer if bright text tires your eyes.
 - **Fountain or Classic.** Type Fountain's marks, or switch to **Classic Mode**: Enter and Tab move from element to element, names and places fill themselves in, headings and names capitalise themselves, and the left side looks like a script with the marks hidden. The file is plain Fountain either way, and one click in the top bar switches. [How it works](https://drafter.dev/docs/classic-mode/).
 - **Novel.** Draft a book in plain Markdown: `#` for a chapter, `##` or `***` for a section, `# Part One` for a part. The Outline and Cards show every chapter and section with its words, a status (To do, Draft, Revised, Done), a synopsis, and a word target; Alt+arrow keys or a drag reorders them. **Focus** shows one chapter or section at a time, and the file stays Markdown any app opens. **Export → Manuscript (PDF)…** or **(Word)…** makes the standard manuscript an agent or editor expects, after a short box for the title page's details. [How it works](https://drafter.dev/docs/novel/).
@@ -184,7 +184,7 @@ Every audit of Drafter, newest first. The newest is in full; each earlier one is
 
 Drafter holds your script, so its tests guard two promises above all: **a change to the app never loses or alters a word you wrote, and a file you open can only be read, never do anything.** They check this by using Drafter the way you would, thousands of times over, before any change is kept.
 
-**What runs.** As of v0.29.0, there are **9,408 unit and property tests** (in 24 packages, the web app, and the desktop app), **1,574 browser tests**, each run in five browser setups (7,870 runs), 141 end-to-end tests of the desktop app, and **298 trap documents** with 1,397 checks:
+**What runs.** As of v0.29.1, there are **9,408 unit and property tests** (in 24 packages, the web app, and the desktop app), **1,575 browser tests**, each run in five browser setups (7,875 runs), 141 end-to-end tests of the desktop app, and **298 trap documents** with 1,397 checks:
 
 - **Unit tests** check each piece on its own: the Fountain parser, the page layout, the PDF, every import and export, saving, drafts, and the editor's keys.
 - **Property tests** generate thousands of random scripts and check rules that must hold for every one of them, not just for the examples someone thought of. For instance, a script read and written back comes out the same, and Classic Mode never writes anything you couldn't have typed by hand.
@@ -334,6 +334,7 @@ drafter convert ~/Scripts                          # every .fdx, .highland, and 
 - **Save says where it went, and a script comes back from Final Draft** (v0.27.4): saving moves nothing in the top bar, the status bar names the file, Safari and Firefox ask for a name on the first Save, and sections, synopses, notes, and the title page survive a trip through Final Draft.
 - **The Story Atlas, a quiet tip jar, and a second red/blue audit** (v0.28.0): the story map renamed the Story Atlas, "Unsaved" in the status bar, a Support Drafter page that never asks, and the fixes from an audit by five attackers and a second team that checked their fixes.
 - **Threads, Definitions, Color by and pacing, a typewriter you can hear, and a third red/blue audit** (v0.29.0): a plot thread's scenes seen as lanes along the whole script or novel; a word looked up in the 1913 Webster's; the strip colored by place, time, or thread, and the script's rhythm in the Stats tab; an Electric typewriter sound and three more whites for the page; and the fixes from an audit by five attackers.
+- **A real Selectric II, and a speaker beside the Source** (v0.29.1): the Electric typewriter sound recorded from an IBM Selectric II, with the space bar, Backspace, and line ends of its own, and a Typewriter sounds switch among the Source's header icons.
 
 **Next:**
 
@@ -379,7 +380,7 @@ Made by Christopher Schweda ([cschweda](https://github.com/cschweda)), who also 
 - [Fountain](https://fountain.io), the plain-text screenplay format created by John August and Stu Maschwitz, with many contributors.
 - The [Inform 7](https://ganelson.github.io/inform-website/) IDE, Graham Nelson's environment for interactive fiction, whose two facing panes, plain source on one side and the result on the other, Drafter borrows ([in full](docs/WHY.md#acknowledgments-in-full)).
 - [Courier Prime](https://fonts.google.com/specimen/Courier+Prime), the screenplay typeface, and [Inter Tight](https://fonts.google.com/specimen/Inter+Tight), the typeface of the wordmark and interface, both under the SIL Open Font License.
-- [kbsim](https://github.com/tplai/kbsim), Thomas Lai's keyboard simulator, whose recordings of a buckling-spring keyboard (MIT License) are the Electric typewriter sound, found through [clackety](https://github.com/hunvreus/clackety)'s sound packs.
+- secretmojo's [recording of an IBM Selectric II](https://freesound.org/people/secretmojo/sounds/224012/) on Freesound (CC0), cut into the Electric typewriter sound.
 
 ## License
 

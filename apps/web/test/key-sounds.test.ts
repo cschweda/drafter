@@ -13,7 +13,7 @@ import {
   sharedSounds,
   soundFor,
 } from '../app/editor/key-sounds';
-import { CLIPS, RATE } from '../app/editor/sounds/buckling-spring';
+import { CLIPS, RATE } from '../app/editor/sounds/selectric';
 import type { KeySound } from '../app/settings/settings';
 
 // Typewriter sounds (Settings → Typewriter sounds, off by default), in the sound Settings →
@@ -231,14 +231,18 @@ describe('the Electric sound', () => {
 
   test('every recording starts at its strike, stays in range, and is a fraction of a second', () => {
     expect(RATE).toBe(44100);
-    expect(CLIPS.key.down).toHaveLength(5);
+    expect(CLIPS.key.down).toHaveLength(14);
+    // A Selectric's key sounds going down; there is nothing to play when it comes up.
+    for (const { up } of Object.values(CLIPS)) expect(up).toEqual([]);
     for (const [key, { down, up }] of Object.entries(CLIPS)) {
       for (const clip of [...down, ...up]) {
         const samples = samplesOf(clip);
         expect(samples.length / RATE, key).toBeGreaterThan(0.03);
-        expect(samples.length / RATE, key).toBeLessThan(0.2);
+        // The longest is a line end's carriage, under half a second.
+        expect(samples.length / RATE, key).toBeLessThan(0.5);
         const peak = samples.reduce((max, value) => Math.max(max, Math.abs(value)), 0);
-        expect(peak, key).toBeGreaterThan(0.05);
+        // Levelled together, and none so quiet it might as well be silent.
+        expect(peak, key).toBeGreaterThan(0.08);
         expect(peak, key).toBeLessThanOrEqual(1);
         // The strike is within a millisecond of the start, so the sound comes with the key.
         const strike = samples.findIndex((value) => Math.abs(value) >= peak / 10);
@@ -302,14 +306,12 @@ describe('the Electric sound', () => {
     expect(started).toEqual([]);
     await Promise.resolve();
     await Promise.resolve();
-    expect(sounds.down('enter')).toBe(true);
-    sounds.up('enter');
+    expect(sounds.down('backspace')).toBe(true);
+    // No recording of a key coming up, so its release is silent.
+    sounds.up('backspace');
     expect(contexts).toBe(1);
     expect(loads).toBe(1);
-    expect(started).toEqual([
-      samplesOf(CLIPS.enter.down[0]).length,
-      samplesOf(CLIPS.enter.up[0]).length,
-    ]);
+    expect(started).toEqual([samplesOf(CLIPS.backspace.down[0]).length]);
     sounds.close();
   });
 
