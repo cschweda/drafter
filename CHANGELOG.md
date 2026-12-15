@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.29.1] - 2026-12-15
+
+**A real IBM Selectric II, and a speaker beside the Source.** The **Electric** typewriter sound is now a recording of an IBM Selectric II, with its own sounds for the space bar, Backspace, and the end of a line, from a public-domain (CC0) recording; and Typewriter sounds can be turned on and off from the Source's header icons as well as the status bar and Settings, so a phone has the switch too.
+
 ### Added
 
 - **A speaker among the Source's header icons.** Typewriter sounds can be turned on and off from the Source's header, beside Line numbers, Typewriter scrolling, and Sync scrolling, as well as from the speaker in the bar along the bottom and from Settings: one switch, so all three agree. On a phone, which has no status bar, it is the slim bar's.
@@ -1625,7 +1629,8 @@ It also includes Phase 0's engine and command line, and the editor packages behi
 - `drafter` (the CLI) prints control characters from scripts, templates, and file names as visible `\u001b`-style escapes, so a hostile file can't send escape sequences to the terminal through a warning or diagnostic, and it won't write a PDF's bytes to a terminal. Fixed-width text output turns C1 control characters into spaces, as it already did C0.
 - `@drafter/templates` now validates a template with any number of roles in linear time, and always reports its problems as a `TemplateError`. A template with 200,000 roles took 15 seconds to reject, and one with enough problems overflowed the call stack with a `RangeError` instead.
 
-[Unreleased]: https://github.com/cschweda/drafter/compare/v0.29.0...HEAD
+[Unreleased]: https://github.com/cschweda/drafter/compare/v0.29.1...HEAD
+[0.29.1]: https://github.com/cschweda/drafter/compare/v0.29.0...v0.29.1
 [0.29.0]: https://github.com/cschweda/drafter/compare/v0.28.0...v0.29.0
 [0.28.0]: https://github.com/cschweda/drafter/compare/v0.27.4...v0.28.0
 [0.27.4]: https://github.com/cschweda/drafter/compare/v0.27.3...v0.27.4

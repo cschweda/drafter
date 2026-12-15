@@ -18,7 +18,7 @@
 **[Write now at drafter.dev](https://drafter.dev)** · **[Download](https://drafter.dev/docs/download/)** · **[What is Drafter?](https://drafter.dev/docs/what-is-drafter/)** · **[What's new](https://drafter.dev/docs/whats-new/)**
 
 > [!NOTE]
-> **Status: v0.29.0.** The web app and the desktop apps for Windows and Linux are ready to use. v0.29.0 brings **Threads** (a plot thread's scenes seen as lanes), **Definitions** (the 1913 Webster's, on your device), the strip's **Color by** and **pacing** in the Stats tab, an **Electric typewriter sound**, more whites for the page, and the fixes from a **third red/blue audit**. v0.28.0 renamed the story map the **Story Atlas** and added a quiet **Support Drafter** page, v0.27.4 made **Save say where it went, and brought a script back from Final Draft**, v0.27.3 **kept the cursor where you left it**, v0.27.2 made **a page end where a sentence does**, and v0.27.0 brought **Production**, free. See the [roadmap](#roadmap).
+> **Status: v0.29.1.** The web app and the desktop apps for Windows and Linux are ready to use. v0.29.1 makes the **Electric typewriter sound a real IBM Selectric II** and puts its speaker among the Source's header icons. v0.29.0 brought **Threads** (a plot thread's scenes seen as lanes), **Definitions** (the 1913 Webster's, on your device), the strip's **Color by** and **pacing** in the Stats tab, an Electric typewriter sound, more whites for the page, and the fixes from a **third red/blue audit**. v0.28.0 renamed the story map the **Story Atlas** and added a quiet **Support Drafter** page, v0.27.4 made **Save say where it went, and brought a script back from Final Draft**, v0.27.3 **kept the cursor where you left it**, v0.27.2 made **a page end where a sentence does**, and v0.27.0 brought **Production**, free. See the [roadmap](#roadmap).
 
 ## Contents
 
@@ -184,7 +184,7 @@ Every audit of Drafter, newest first. The newest is in full; each earlier one is
 
 Drafter holds your script, so its tests guard two promises above all: **a change to the app never loses or alters a word you wrote, and a file you open can only be read, never do anything.** They check this by using Drafter the way you would, thousands of times over, before any change is kept.
 
-**What runs.** As of v0.29.0, there are **9,408 unit and property tests** (in 24 packages, the web app, and the desktop app), **1,574 browser tests**, each run in five browser setups (7,870 runs), 141 end-to-end tests of the desktop app, and **298 trap documents** with 1,397 checks:
+**What runs.** As of v0.29.1, there are **9,408 unit and property tests** (in 24 packages, the web app, and the desktop app), **1,575 browser tests**, each run in five browser setups (7,875 runs), 141 end-to-end tests of the desktop app, and **298 trap documents** with 1,397 checks:
 
 - **Unit tests** check each piece on its own: the Fountain parser, the page layout, the PDF, every import and export, saving, drafts, and the editor's keys.
 - **Property tests** generate thousands of random scripts and check rules that must hold for every one of them, not just for the examples someone thought of. For instance, a script read and written back comes out the same, and Classic Mode never writes anything you couldn't have typed by hand.
@@ -334,6 +334,7 @@ drafter convert ~/Scripts                          # every .fdx, .highland, and 
 - **Save says where it went, and a script comes back from Final Draft** (v0.27.4): saving moves nothing in the top bar, the status bar names the file, Safari and Firefox ask for a name on the first Save, and sections, synopses, notes, and the title page survive a trip through Final Draft.
 - **The Story Atlas, a quiet tip jar, and a second red/blue audit** (v0.28.0): the story map renamed the Story Atlas, "Unsaved" in the status bar, a Support Drafter page that never asks, and the fixes from an audit by five attackers and a second team that checked their fixes.
 - **Threads, Definitions, Color by and pacing, a typewriter you can hear, and a third red/blue audit** (v0.29.0): a plot thread's scenes seen as lanes along the whole script or novel; a word looked up in the 1913 Webster's; the strip colored by place, time, or thread, and the script's rhythm in the Stats tab; an Electric typewriter sound and three more whites for the page; and the fixes from an audit by five attackers.
+- **A real Selectric II, and a speaker beside the Source** (v0.29.1): the Electric typewriter sound recorded from an IBM Selectric II, with the space bar, Backspace, and line ends of its own, and a Typewriter sounds switch among the Source's header icons.
 
 **Next:**
 

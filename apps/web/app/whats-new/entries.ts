@@ -45,6 +45,15 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   // An entry made before its release takes the next release's version, and the release sets its
   // date (a test lets an entry newer than the CHANGELOG's newest release wait for its section).
   {
+    id: 'v0.29.1-selectric',
+    date: '2026-12-15',
+    version: '0.29.1',
+    kind: 'Improved',
+    title: 'A real IBM Selectric II, and a speaker beside the Source',
+    text: 'The Electric typewriter sound is now a recording of an IBM Selectric II, with its own sounds for the space bar, Backspace, and the end of a line. Typewriter sounds can be turned on and off from the Source’s header icons too, as well as from the bar along the bottom and Settings.',
+    link: { href: '/docs/#finding-your-way', label: 'Typewriter sounds' },
+  },
+  {
     id: 'v0.29.0-redblue-audit',
     date: '2026-12-14',
     version: '0.29.0',
