@@ -42,7 +42,7 @@ export interface Settings {
   scriptContrast: number;
   /** A typewriter's key clack and carriage bell as you type in the Source (editor/key-sounds.ts); off by default. */
   keySounds: boolean;
-  /** Which sound Typewriter sounds makes: Electric, a recorded buckling-spring keyboard, by default (decided 2026-12-14), or Manual, the clack and bell. */
+  /** Which sound Typewriter sounds makes: Electric, a recorded IBM Selectric II (since 2026-12-15; a buckling-spring keyboard before), by default (decided 2026-12-14), or Manual, the clack and bell. */
   keySound: KeySound;
   /** How big the Cards tab draws its cards, chosen on its slim bar; medium by default (Phase 2 design §7). */
   cardSize: CardSize;

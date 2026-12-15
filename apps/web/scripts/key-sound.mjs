@@ -1,11 +1,13 @@
-// Makes `app/editor/sounds/buckling-spring.ts` from the recordings in `sounds/buckling-spring/`:
-// the Electric sound of Settings → Typewriter sounds. Run by hand (`node scripts/key-sound.mjs`)
+// Makes `app/editor/sounds/selectric.ts` from the clips in `sounds/selectric/`, a recording of an
+// IBM Selectric II: the Electric sound of Settings → Typewriter sounds. Run by hand (`node scripts/key-sound.mjs`)
 // when the recordings change; its output is committed, and test/key-sound-recordings.test.ts fails if the
 // two no longer agree.
 //
-// Each recording is mono 16-bit PCM at 44.1 kHz. The silence before the strike is cut, so the
-// sound starts with the key, and both ends get a short fade so no clip starts or stops on a
-// click. The samples are kept as they are (base64 of the PCM), so the app needs no decoder and
+// Each clip is mono 16-bit PCM at 44.1 kHz (scripts/selectric-cut.mjs cuts them). The quiet before
+// the strike is cut, so the sound starts with the key, and both ends get a fade: a short one in,
+// and 15 ms out, so the machine's motor, which hums under every clip, doesn't stop on a click.
+// The recording is quiet, so every clip is raised by the same amount, until the loudest peaks just
+// under full scale: a space stays softer than a letter, as it is on the machine. The samples are kept as they are (base64 of the PCM), so the app needs no decoder and
 // fetches nothing: the module is one of the app's own scripts, loaded when the sound is first used.
 
 import { readFile, writeFile } from 'node:fs/promises';
@@ -13,18 +15,34 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const SOURCE = join(here, '../sounds/buckling-spring');
-const TARGET = join(here, '../app/editor/sounds/buckling-spring.ts');
+const SOURCE = join(here, '../sounds/selectric');
+const TARGET = join(here, '../app/editor/sounds/selectric.ts');
 
 export const RATE = 44100;
 
-/** Which recordings are which key's press and release (the pack's own `config.json`). */
+/**
+ * Which clips each key plays, one chosen at random each time. A Selectric's key makes its sound going
+ * down; there is no release to record, so `up` is empty. Backspace has the quieter thump of one of
+ * the spaces (the carrier stepping, with no letter struck), and Enter the sounds at each line's end.
+ */
+const range = (name, count) =>
+  Array.from({ length: count }, (_, i) => `${name}-${String(i + 1).padStart(2, '0')}.wav`);
 export const CLIPS = {
-  key: { down: ['1.wav', '2.wav', '3.wav', '4.wav', '5.wav'], up: ['101.wav'] },
-  space: { down: ['201.wav'], up: ['251.wav'] },
-  enter: { down: ['301.wav'], up: ['351.wav'] },
-  backspace: { down: ['401.wav'], up: ['451.wav'] },
+  key: { down: range('key', 14), up: [] },
+  space: {
+    down: ['01', '02', '03', '04', '06', '09', '10', '11'].map((n) => `space-${n}.wav`),
+    up: [],
+  },
+  enter: {
+    // key-11 is a line end too: the same moment, so not cut twice.
+    down: [...range('return', 14), 'key-11.wav'],
+    up: [],
+  },
+  backspace: { down: ['space-04.wav'], up: [] },
 };
+
+/** The loudest a clip may peak, once raised: just under full scale. */
+const CEILING = 0.89 * 0x7fff;
 
 /** The samples of a mono 16-bit PCM WAV file at 44.1 kHz; anything else is refused. */
 export function samplesOf(wav) {
@@ -44,7 +62,7 @@ export function samplesOf(wav) {
   return samples;
 }
 
-/** The clip from just before its strike, with a short fade at each end. */
+/** The clip from just before its strike, with a fade at each end. */
 export function trim(samples) {
   let peak = 0;
   for (const value of samples) peak = Math.max(peak, Math.abs(value));
@@ -53,7 +71,7 @@ export function trim(samples) {
   const strike = samples.findIndex((value) => Math.abs(value) >= peak / 10);
   const clip = samples.slice(Math.max(0, strike - 22));
   const rise = Math.min(16, clip.length >> 1);
-  const fall = Math.min(88, clip.length >> 1);
+  const fall = Math.min(662, clip.length >> 1);
   for (let i = 0; i < rise; i++) clip[i] = Math.round((clip[i] * i) / rise);
   for (let i = 0; i < fall; i++) {
     const at = clip.length - 1 - i;
@@ -67,9 +85,16 @@ const base64 = (clip) =>
 
 /** The module's text, from the recordings in `dir`. */
 export async function build(dir = SOURCE) {
-  const read = async (name) => base64(trim(samplesOf(await readFile(join(dir, name)))));
+  const names = [...new Set(Object.values(CLIPS).flatMap(({ down, up }) => [...down, ...up]))];
+  const clips = new Map();
+  for (const name of names) clips.set(name, trim(samplesOf(await readFile(join(dir, name)))));
+  let loudest = 0;
+  for (const clip of clips.values())
+    for (const value of clip) loudest = Math.max(loudest, Math.abs(value));
+  const gain = CEILING / loudest;
+  const read = async (name) => base64(clips.get(name).map((value) => Math.round(value * gain)));
   const lines = [
-    '// Generated by scripts/key-sound.mjs from sounds/buckling-spring/ (see its README for the',
+    '// Generated by scripts/key-sound.mjs from sounds/selectric/ (see its README for the',
     "// recordings' source and licence): do not edit. Each string is base64 of mono 16-bit",
     '// little-endian PCM at RATE samples a second.',
     '',
@@ -83,6 +108,10 @@ export async function build(dir = SOURCE) {
       ['down', down],
       ['up', up],
     ]) {
+      if (!names.length) {
+        lines.push(`    ${phase}: [],`);
+        continue;
+      }
       lines.push(`    ${phase}: [`);
       for (const name of names) lines.push(`      '${await read(name)}',`);
       lines.push('    ],');

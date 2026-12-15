@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- **A speaker among the Source's header icons.** Typewriter sounds can be turned on and off from the Source's header, beside Line numbers, Typewriter scrolling, and Sync scrolling, as well as from the speaker in the bar along the bottom and from Settings: one switch, so all three agree. On a phone, which has no status bar, it is the slim bar's.
+
+### Changed
+
+- **Electric is now a real IBM Selectric II.** The **Electric** typewriter sound (Settings → Writing → Typewriter sound) plays clips cut from a recording of an IBM Selectric II typewriter, in place of the buckling-spring keyboard: fourteen letters, eight sounds of the space bar (Backspace has the softest of them), and fifteen line ends, one picked at random each time. A Selectric's key sounds going down, so there is no release sound any more. The recording is secretmojo's on Freesound, under CC0 (public domain); the Third-party licences page credits it and links the dedication. Anyone who chose Electric keeps it, with nothing to change. The sound is still part of Drafter itself, loaded the first time it plays, so nothing is fetched from anywhere else and it works offline.
+
 ## [0.29.0] - 2026-12-14
 
 **Threads, Definitions, Color by and pacing, a typewriter you can hear, and a third red/blue audit.** **Threads** tag the scenes (or a novel's chapters) each plot thread is in and show every thread as a lane along the whole work. **Definitions** looks a word up in the 1913 Webster's, on your device, after a download you ask for. The Structure strip's **Color by** shows inside and outside, day and night, or threads, and the Stats tab shows the script's **pacing**. Typewriter sounds gain an **Electric** sound, recordings of an IBM buckling-spring keyboard, with a speaker button in the status bar; sounds stay off until you turn them on. The page comes in three more whites, and a Markdown preview can sit on paper. And a third red/blue audit, with five attackers, found no way to run code from a file or the dictionary, or to reach the network from a page; it found that removing a thread could run two scenes into one, and small files that froze the Lanes, the Outline, or the Preview, and those are fixed.

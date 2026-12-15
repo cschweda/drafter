@@ -508,9 +508,9 @@ const licences = HELP_PAGES.find((page) => page.id === 'help-licences');
           <div class="text">
             <label for="settings-key-sound" class="name">Typewriter sound</label>
             <p id="settings-key-sound-why" class="why">
-              What Typewriter sounds plays. Electric is a recording of an IBM buckling-spring
-              keyboard, the nearest thing to an electric typewriter’s keys. Manual is a typewriter’s
-              clack, and its bell when you start a new line.
+              What Typewriter sounds plays. Electric is a recording of an IBM Selectric II
+              typewriter, with its own sounds for the space bar and the end of a line. Manual is a
+              typewriter’s clack, and its bell when you start a new line.
             </p>
           </div>
           <select
