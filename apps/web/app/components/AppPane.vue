@@ -580,7 +580,20 @@ const TOGGLES = [
   { key: 'lineNumbers', label: 'Line numbers', icon: 'i-lucide-list-ordered' },
   { key: 'typewriter', label: 'Typewriter scrolling', icon: 'i-lucide-text-cursor' },
   { key: 'scrollSync', label: 'Sync scrolling', icon: 'i-lucide-arrow-down-up' },
+  // The same switch as the status bar's speaker (the maintainer, 2026-12-15: "add the audio toggle
+  // to the list of icons in the top left pane"), so a phone, with no status bar, has it too.
+  {
+    key: 'keySounds',
+    label: 'Typewriter sounds',
+    icon: 'i-lucide-volume-2',
+    offIcon: 'i-lucide-volume-x',
+  },
 ] as const;
+type Toggle = (typeof TOGGLES)[number];
+/** A toggle's icon: the speaker shows itself crossed out while the sounds are off. */
+function toggleIcon(toggle: Toggle): string {
+  return 'offIcon' in toggle && !settings.value[toggle.key] ? toggle.offIcon : toggle.icon;
+}
 
 // The element bar shows while focus is anywhere in the editor's pane (the editor, the bar, the
 // toggles), or nowhere (the page's body: after a load, or a click on the Script's pages), and gives
@@ -707,7 +720,7 @@ function onPanelKeydown(event: KeyboardEvent) {
             :aria-pressed="settings[toggle.key] ? 'true' : 'false'"
             @click="set(toggle.key, !settings[toggle.key])"
           >
-            <UIcon :name="toggle.icon" class="toggle-icon" aria-hidden="true" />
+            <UIcon :name="toggleIcon(toggle)" class="toggle-icon" aria-hidden="true" />
           </button>
         </UTooltip>
       </div>
@@ -820,7 +833,7 @@ function onPanelKeydown(event: KeyboardEvent) {
             :aria-pressed="settings[toggle.key] ? 'true' : 'false'"
             @click="set(toggle.key, !settings[toggle.key])"
           >
-            <UIcon :name="toggle.icon" class="toggle-icon" aria-hidden="true" />
+            <UIcon :name="toggleIcon(toggle)" class="toggle-icon" aria-hidden="true" />
           </button>
         </div>
       </template>

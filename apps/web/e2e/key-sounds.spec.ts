@@ -1,13 +1,18 @@
 import { expect, type Page, test } from './fixtures';
 import { editor, openSettings, settingsDialog, showSource, start } from './modules';
 
-// Typewriter sounds: off until turned on, by the speaker button in the status bar or in Settings,
+// Typewriter sounds: off until turned on, by the speaker button in the status bar, the same button
+// among the Source's header icons, or Settings,
 // and in the sound Settings → Typewriter sound names. What a sound sounds like is no browser
 // test's to say; these check the switches, and that the Electric sound's recordings load and play
 // under the page's Content-Security-Policy with nothing fetched from anywhere else.
 
-const barButton = (page: Page) =>
-  page.getByRole('button', { name: 'Typewriter sounds', exact: true });
+/** The status bar's speaker (the Source's header has the same switch; headerButton). */
+const barButton = (page: Page) => page.locator('button[data-item="sounds"]');
+const headerButton = (page: Page) =>
+  page
+    .getByRole('group', { name: 'Source view' })
+    .getByRole('button', { name: 'Typewriter sounds', exact: true });
 const switchOf = (page: Page) =>
   settingsDialog(page).getByRole('switch', { name: 'Typewriter sounds' });
 const soundOf = (page: Page) =>
@@ -52,7 +57,18 @@ test.describe('typewriter sounds', () => {
     await expect(barButton(page)).toHaveAttribute('aria-pressed', 'false');
   });
 
-  test('Electric loads its recordings from the app alone and plays a press and a release', async ({
+  test('the Source header’s speaker is the same switch as the status bar’s', async ({ page }) => {
+    await start(page);
+    await showSource(page);
+    await expect(headerButton(page)).toHaveAttribute('aria-pressed', 'false');
+    await headerButton(page).click();
+    await expect(headerButton(page)).toHaveAttribute('aria-pressed', 'true');
+    await expect(barButton(page)).toHaveAttribute('aria-pressed', 'true');
+    await barButton(page).click();
+    await expect(headerButton(page)).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  test('Electric loads its recordings from the app alone and plays a strike for each key', async ({
     page,
   }) => {
     const asked: string[] = [];
